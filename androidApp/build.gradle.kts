@@ -22,8 +22,30 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+    // アップロード鍵による署名。環境変数がすべて揃っているときだけ有効にし、
+    // 揃っていない手元のビルドは未署名のままにする（Android Studio の「Generate Signed App Bundle」で署名する）
+    val uploadKeystorePath = providers.environmentVariable("ANDROID_UPLOAD_KEYSTORE_PATH").orNull
+    val uploadKeystorePassword = providers.environmentVariable("ANDROID_UPLOAD_KEYSTORE_PASSWORD").orNull
+    val uploadKeyAlias = providers.environmentVariable("ANDROID_UPLOAD_KEY_ALIAS").orNull
+    val uploadKeyPassword = providers.environmentVariable("ANDROID_UPLOAD_KEY_PASSWORD").orNull
+    val hasUploadKey =
+        listOf(uploadKeystorePath, uploadKeystorePassword, uploadKeyAlias, uploadKeyPassword)
+            .all { !it.isNullOrEmpty() }
+    if (hasUploadKey) {
+        signingConfigs {
+            create("upload") {
+                storeFile = file(uploadKeystorePath!!)
+                storePassword = uploadKeystorePassword
+                keyAlias = uploadKeyAlias
+                keyPassword = uploadKeyPassword
+            }
+        }
+    }
     buildTypes {
         getByName("release") {
+            if (hasUploadKey) {
+                signingConfig = signingConfigs.getByName("upload")
+            }
             isMinifyEnabled = false
         }
     }
@@ -68,5 +90,7 @@ dependencies {
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.android)
     implementation(libs.koin.androidx.compose)
+    // @Preview アノテーションは release のコンパイルにも必要なため、debug 限定にしない
+    implementation(libs.compose.uiToolingPreview)
     debugImplementation(libs.compose.uiTooling)
 }
