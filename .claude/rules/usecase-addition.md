@@ -1,6 +1,7 @@
 ---
-name: usecase-addition
-description: ユースケース・リポジトリ・データソースを追加するときのクリーンアーキテクチャ構成ルール。shared-domain / shared-data のどこに何を置くか、シナリオ1〜4 別の追加ファイルセット、Koin モジュール（DomainModule.kt / DataModule.kt）への登録、命名規約（Contract / UseCase / Repository / DataSource）、expect/actual パターン、テスト用 Fake の作り方。「UseCase を追加」「リポジトリを追加」「データソースを追加」「ビジネスロジックを追加」のときに使う。
+paths:
+  - "shared-domain/**"
+  - "shared-data/**"
 ---
 
 # ユースケース追加ルール
@@ -276,3 +277,18 @@ class Fake{RepositoryName}Repository : {RepositoryName}RepositoryContract {
     override fun {methodName}(): {ReturnType} = /* ダミー値 */
 }
 ```
+
+---
+
+## 判定基準
+
+**チェック対象ファイル**: `shared-domain/**`、`shared-data/**`
+
+| ID | 区分 | チェック項目 |
+|---|---|---|
+| UC-1 | 必須 | 名前が命名規約に従う（`XxxUseCaseContract` / `XxxUseCase`、`XxxRepositoryContract` / `XxxRepository`、`XxxDataSourceContract` / `XxxDataSource`、`FakeXxx`） |
+| UC-2 | 必須 | 置き場所が「モジュール構成と配置先」の表に従う（リポジトリのインタフェースは shared-domain、実装は shared-data） |
+| UC-3 | 必須 | 追加したユースケースは `DomainModule.kt` の `useCaseModule` に、リポジトリ・データソースは `DataModule.kt` の `repositoryModule` / `dataSourceModule` に Contract 型で登録されている |
+| UC-4 | 必須 | 既存ユースケースのコンストラクタに依存を追加したら、DI 登録の `get()` の数も合わせている |
+| UC-5 | 必須 | プラットフォーム固有のデータソースは commonMain の `expect` と、androidMain・iosMain の `actual` が揃っている |
+| UC-6 | 推奨 | 追加・変更したユースケース・リポジトリの単体テストが commonTest にあり、依存は Fake で差し替えている |

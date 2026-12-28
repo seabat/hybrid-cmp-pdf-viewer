@@ -160,5 +160,5 @@ operate-android-app 等）が読む、**このプロジェクト固有の値**�
 | 区分 | 対象 |
 |---|---|
 | 直接更新してよい | 操作レシピ（`.claude/seabat-skills/operate-android-app/recipe.md`、`.claude/seabat-skills/operate-ios-app/recipe.md`） |
-| 提案 → 承認が必要 | `.claude/rules/*.md`、`.claude/skills/*/SKILL.md`、本ファイル |
+| 提案 → 承認が必要 | `.claude/rules/*.md`、本ファイル |
 | プラグインのスキル・エージェント | プロジェクトからは反映しない（`seabat-skills:update-rules apply` は「プラグイン側で対応が必要」として返す） |
