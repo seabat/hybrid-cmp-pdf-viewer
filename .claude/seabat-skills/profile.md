@@ -131,17 +131,22 @@ operate-android-app 等）が読む、**このプロジェクト固有の値**�
 
 | README | 管轄するセクション | 情報源 |
 |---|---|---|
-| `README.md` | <未決定> | <未決定> |
+| `README.md` | 「ナビゲーション」「AI 支援開発」「ブランチ戦略」「セットアップ」 | `.claude/rules/screen-addition.md` の「アノテーション一覧」・`shared-ui/src/commonMain/kotlin/dev/seabat/cmp/pdfviewer/navigation/Screen.kt`（ナビゲーション）、`.claude/seabat-skills/profile.md`・seabat-skills のスキル（AI 支援開発のコマンドの例）、`profile.md` の「ブランチ」節（ブランチ戦略）、`gradle/gradle-daemon-jvm.properties`（JDK の版）・`profile.md` の「コマンド」節（ビルド・テスト・整形・lint）・`.editorconfig`（セットアップ） |
+
+- 管轄外（手動管理。変更しない）: 「モジュール構成」「UI 構成」「既知の問題とワークアラウンド」
+- 見出しのレベルは既存の書き方（`#` の下に `###`、その下に `####`）を踏襲する
+- 「AI 支援開発」はユースケースごとに「何をするか（1文）・コマンドの例」だけを表で書き、スキル・エージェントの説明は書かない
 
 ## README 更新のきっかけ
 
 | 項目 | 値 |
 |---|---|
-| パス | <未決定> |
+| パス | `.claude/seabat-skills/profile.md`、`.claude/rules/screen-addition.md`、`Screen.kt`、`gradle/gradle-daemon-jvm.properties`、`.editorconfig` |
 
 - `seabat-skills:feature-workflow` は、反映する提案がなく、差分がどれにも当たらなければ、工程 9 で README を更新しない
   （README に関係しない開発で、README と情報源を読み比べるだけの実行を省くため）
 - 空欄・この節がない場合は省かない（「README 更新」行があれば、毎回 README を照合する）
+- 「README」節の情報源のうち、リポジトリ内のファイルを並べたもの。情報源を増やしたら、ここにも加える
 
 ## 役割とスキル
 
