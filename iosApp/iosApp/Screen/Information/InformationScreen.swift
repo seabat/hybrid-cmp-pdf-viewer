@@ -5,14 +5,12 @@ import LocalAuthentication
 /// Kotlin Composable の InformationScaffold を UIViewControllerRepresentable でラップするビュー
 private struct InformationScaffoldComposeView: UIViewControllerRepresentable {
     var onNavigateBack: () -> Void
-    var onShowAlert: () -> Void
     var onShowBioAuth: () -> Void
     var onAuthSuccess: () -> Void
 
     func makeUIViewController(context: Context) -> UIViewController {
         InformationScaffoldViewControllerKt.InformationScaffoldViewController(
             onNavigateBack: { onNavigateBack() },
-            onShowAlert: { onShowAlert() },
             onShowBioAuth: { onShowBioAuth() },
             onAuthSuccess: { onAuthSuccess() }
         )
@@ -25,7 +23,6 @@ private struct InformationScaffoldComposeView: UIViewControllerRepresentable {
 /// View プロトコルを実装した SwiftUI コンポーネント
 struct InformationScreen: View {
     @Environment(\.dismiss) private var dismiss
-    @State private var showAlert = false
     @State private var showBioAuth = false
     @State private var showScreenLockAlert = false
     @State private var showAuthSuccessDialog = false
@@ -33,7 +30,6 @@ struct InformationScreen: View {
     var body: some View {
         InformationScaffoldComposeView(
             onNavigateBack: { dismiss() },
-            onShowAlert: { showAlert = true },
             onShowBioAuth: { showBioAuth = true },
             onAuthSuccess: { showAuthSuccessDialog = true }
         )
@@ -44,11 +40,6 @@ struct InformationScreen: View {
                 showBioAuth = false
                 startBiometricAuth()
             }
-        }
-        .alert(StringResourcesKt.getString(key: .informationAlertTitle), isPresented: $showAlert) {
-            Button(StringResourcesKt.getString(key: .alertOk)) { showAlert = false }
-        } message: {
-            Text(StringResourcesKt.getString(key: .informationAlertMessage))
         }
         .alert(StringResourcesKt.getString(key: .informationScreenLockTitle), isPresented: $showScreenLockAlert) {
             Button(StringResourcesKt.getString(key: .alertOk)) { showScreenLockAlert = false }

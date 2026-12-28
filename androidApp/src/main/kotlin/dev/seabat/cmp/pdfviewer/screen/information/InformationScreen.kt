@@ -27,8 +27,6 @@ import dev.seabat.cmp.pdfviewer.sharedui.generated.resources.auth_success_messag
 import dev.seabat.cmp.pdfviewer.sharedui.generated.resources.auth_success_title
 import dev.seabat.cmp.pdfviewer.sharedui.generated.resources.bio_auth_subtitle
 import dev.seabat.cmp.pdfviewer.sharedui.generated.resources.bio_auth_title
-import dev.seabat.cmp.pdfviewer.sharedui.generated.resources.information_alert_message
-import dev.seabat.cmp.pdfviewer.sharedui.generated.resources.information_alert_title
 import dev.seabat.cmp.pdfviewer.sharedui.generated.resources.information_screen_lock_message
 import dev.seabat.cmp.pdfviewer.sharedui.generated.resources.information_screen_lock_title
 import org.jetbrains.compose.resources.stringResource
@@ -39,24 +37,10 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun InformationScreen(onNavigateBack: () -> Unit) {
     val viewModel: InformationViewModel = koinViewModel()
-    var showDialog by remember { mutableStateOf(false) }
     var showScreenLockAlert by remember { mutableStateOf(false) }
     var showAuthSuccessDialog by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val activity = context as FragmentActivity
-    if (showDialog) {
-        AlertDialog(
-            onDismissRequest = { showDialog = false },
-            title = { Text(stringResource(Res.string.information_alert_title)) },
-            confirmButton = {
-                TextButton(onClick = { showDialog = false }) {
-                    Text(stringResource(Res.string.alert_ok))
-                }
-            },
-            text = { Text(stringResource(Res.string.information_alert_message)) }
-        )
-    }
-
     if (showScreenLockAlert) {
         AlertDialog(
             onDismissRequest = { showScreenLockAlert = false },
@@ -85,7 +69,6 @@ fun InformationScreen(onNavigateBack: () -> Unit) {
 
     InformationScaffold(
         onNavigateBack = onNavigateBack,
-        onShowVersionAlert = { showDialog = true },
         onShowBioAuth = {
             showBiometricPrompt(
                 activity = activity,
