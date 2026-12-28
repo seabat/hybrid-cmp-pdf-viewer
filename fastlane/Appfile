@@ -1,0 +1,8 @@
+# Google Play のパッケージ名（androidApp/build.gradle.kts の applicationId と一致させる）
+package_name("dev.seabat.cmp.pdfviewer")
+
+for_platform :ios do
+  # 上げる先のアプリの Bundle ID。lane は iosApp/Configuration/Config.xcconfig から求めた値と照合し、違えば止める
+  app_identifier("dev.seabat.cmp.pdfviewer")
+  team_id("ZH27S3CKAJ") # project.pbxproj の DEVELOPMENT_TEAM と一致させる
+end
