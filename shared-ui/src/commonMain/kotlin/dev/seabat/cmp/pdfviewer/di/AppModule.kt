@@ -7,25 +7,27 @@ import org.koin.core.context.startKoin
 import org.koin.dsl.KoinAppDeclaration
 
 // for Android
-fun initAndroidKoin(appDeclaration: KoinAppDeclaration) = startKoin {
-    appDeclaration()
-    modules(
-        useCaseModule,
-        viewModelModule,
-        repositoryModule,
-        dataSourceModule
-    )
-}
+fun initAndroidKoin(appDeclaration: KoinAppDeclaration) =
+    startKoin {
+        appDeclaration()
+        modules(
+            useCaseModule,
+            viewModelModule,
+            repositoryModule,
+            dataSourceModule
+        )
+    }
 
 // for Compose Preview
-fun initComposePreviewKoin() = startKoin {
-    modules(
-        viewModelModule,
-        useCaseModule,
-        repositoryModule,
-        dataSourceModule
-    )
-}
+fun initComposePreviewKoin() =
+    startKoin {
+        modules(
+            viewModelModule,
+            useCaseModule,
+            repositoryModule,
+            dataSourceModule
+        )
+    }
 
 // for iOS
 // Kotlin の関数は  [ファイル名]Kt.do[関数名]() として Swift から呼び出す。

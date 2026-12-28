@@ -18,7 +18,6 @@ import platform.UIKit.UIImagePNGRepresentation
 import platform.posix.memcpy
 
 actual class PdfThumbnailDataSource actual constructor() : PdfThumbnailDataSourceContract {
-
     override suspend fun renderFirstPage(filePath: String, widthPx: Int): ByteArray? =
         withContext(Dispatchers.Default) {
             if (!NSFileManager.defaultManager.fileExistsAtPath(filePath)) return@withContext null
@@ -33,10 +32,11 @@ actual class PdfThumbnailDataSource actual constructor() : PdfThumbnailDataSourc
             if (pageWidth <= 0.0 || pageHeight <= 0.0) return@withContext null
             val heightPx = (widthPx * pageHeight / pageWidth).toInt().coerceAtLeast(1)
 
-            val image = page.thumbnailOfSize(
-                size = CGSizeMake(widthPx.toDouble(), heightPx.toDouble()),
-                forBox = kPDFDisplayBoxMediaBox
-            )
+            val image =
+                page.thumbnailOfSize(
+                    size = CGSizeMake(widthPx.toDouble(), heightPx.toDouble()),
+                    forBox = kPDFDisplayBoxMediaBox
+                )
             UIImagePNGRepresentation(image)?.toByteArray()
         }
 }

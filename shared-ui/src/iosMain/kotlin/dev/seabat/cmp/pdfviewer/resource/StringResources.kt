@@ -24,15 +24,16 @@ enum class StringResourceKey {
     ALERT_OK
 }
 
-fun getString(key: StringResourceKey): String = runBlocking(Dispatchers.Default) {
-    when (key) {
-        StringResourceKey.INFORMATION_ALERT_TITLE -> getStringResource(Res.string.information_alert_title)
-        StringResourceKey.INFORMATION_ALERT_MESSAGE -> getStringResource(Res.string.information_alert_message)
-        StringResourceKey.INFORMATION_SCREEN_LOCK_TITLE -> getStringResource(Res.string.information_screen_lock_title)
-        StringResourceKey.INFORMATION_SCREEN_LOCK_MESSAGE -> getStringResource(Res.string.information_screen_lock_message)
-        StringResourceKey.BIO_AUTH_SUBTITLE -> getStringResource(Res.string.bio_auth_subtitle)
-        StringResourceKey.AUTH_SUCCESS_TITLE -> getStringResource(Res.string.auth_success_title)
-        StringResourceKey.AUTH_SUCCESS_MESSAGE -> getStringResource(Res.string.auth_success_message)
-        StringResourceKey.ALERT_OK -> getStringResource(Res.string.alert_ok)
+fun getString(key: StringResourceKey): String =
+    runBlocking(Dispatchers.Default) {
+        when (key) {
+            StringResourceKey.INFORMATION_ALERT_TITLE -> getStringResource(Res.string.information_alert_title)
+            StringResourceKey.INFORMATION_ALERT_MESSAGE -> getStringResource(Res.string.information_alert_message)
+            StringResourceKey.INFORMATION_SCREEN_LOCK_TITLE -> getStringResource(Res.string.information_screen_lock_title)
+            StringResourceKey.INFORMATION_SCREEN_LOCK_MESSAGE -> getStringResource(Res.string.information_screen_lock_message)
+            StringResourceKey.BIO_AUTH_SUBTITLE -> getStringResource(Res.string.bio_auth_subtitle)
+            StringResourceKey.AUTH_SUCCESS_TITLE -> getStringResource(Res.string.auth_success_title)
+            StringResourceKey.AUTH_SUCCESS_MESSAGE -> getStringResource(Res.string.auth_success_message)
+            StringResourceKey.ALERT_OK -> getStringResource(Res.string.alert_ok)
+        }
     }
-}

@@ -7,7 +7,6 @@ import platform.Foundation.NSUserDefaults
 import platform.Foundation.NSUserDomainMask
 
 actual class PdfListDataSource actual constructor() : PdfListDataSourceContract {
-
     private val defaults = NSUserDefaults.standardUserDefaults
 
     override fun save(pdfList: List<PdfFile>) {

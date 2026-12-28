@@ -12,13 +12,13 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import dev.seabat.cmp.pdfviewer.theme.AppColors
 import androidx.compose.ui.tooling.preview.Preview
 import com.github.skydoves.navgraph.annotations.NavDestination
 import com.github.skydoves.navgraph.annotations.NavEdge
 import com.github.skydoves.navgraph.annotations.NavGraphRoot
 import com.github.skydoves.navgraph.annotations.NavPreview
 import dev.seabat.cmp.pdfviewer.navigation.Screen
+import dev.seabat.cmp.pdfviewer.theme.AppColors
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
@@ -44,18 +44,19 @@ fun TopScreen(
     val viewModel: TopViewModel = koinViewModel()
     val context = LocalContext.current
 
-    val pdfPickerLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocument()
-    ) { uri: Uri? ->
-        uri ?: return@rememberLauncherForActivityResult
-        val metadata = readPdfUriMetadata(context, uri)
-        viewModel.addPdfFile(
-            sourceUri = uri.toString(),
-            name = metadata.name,
-            createdAt = metadata.createdAt,
-            size = metadata.size
-        )
-    }
+    val pdfPickerLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.OpenDocument()
+        ) { uri: Uri? ->
+            uri ?: return@rememberLauncherForActivityResult
+            val metadata = readPdfUriMetadata(context, uri)
+            viewModel.addPdfFile(
+                sourceUri = uri.toString(),
+                name = metadata.name,
+                createdAt = metadata.createdAt,
+                size = metadata.size
+            )
+        }
 
     // 他アプリから渡された PDF を一覧へ追加する
     LaunchedEffect(incomingPdfUri) {

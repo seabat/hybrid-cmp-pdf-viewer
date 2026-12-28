@@ -38,7 +38,7 @@ hybrid-cmp-pdf-viewer/
 │       ├── commonMain/kotlin/.../pdfviewer/
 │       │   ├── screen/{top,information,viewer}/
 │       │   ├── navigation/  theme/  di/
-│       │   └── App.kt, Platform.kt
+│       │   └── Platform.kt
 │       ├── androidMain/.../screen/viewer/, resource/
 │       └── iosMain/.../viewcontroller/{top,information,viewer}/, screen/viewer/
 ├── shared-domain/                  # ドメイン層 (namespace: ...shareddomain)

@@ -26,13 +26,14 @@ actual fun PdfView(filePath: String, modifier: Modifier) {
         val file = File(filePath)
         val parcelFd = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
         val renderer = PdfRenderer(parcelFd)
-        val bitmaps = (0 until renderer.pageCount).map { index ->
-            renderer.openPage(index).use { page ->
-                val bitmap = Bitmap.createBitmap(page.width * 2, page.height * 2, Bitmap.Config.ARGB_8888)
-                page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-                bitmap
+        val bitmaps =
+            (0 until renderer.pageCount).map { index ->
+                renderer.openPage(index).use { page ->
+                    val bitmap = Bitmap.createBitmap(page.width * 2, page.height * 2, Bitmap.Config.ARGB_8888)
+                    page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                    bitmap
+                }
             }
-        }
         pages = bitmaps
         onDispose {
             renderer.close()

@@ -10,14 +10,17 @@ import kotlinx.coroutines.launch
 
 sealed interface ViewerUiState {
     data object Loading : ViewerUiState
-    data class Success(val filePath: String) : ViewerUiState
+
+    data class Success(
+        val filePath: String
+    ) : ViewerUiState
+
     data object Error : ViewerUiState
 }
 
 class ViewerViewModel(
     private val findPdfFileByNameUseCase: FindPdfFileByNameUseCaseContract
 ) : ViewModel() {
-
     private val _uiState = MutableStateFlow<ViewerUiState>(ViewerUiState.Loading)
     val uiState: StateFlow<ViewerUiState> = _uiState.asStateFlow()
 
@@ -25,11 +28,12 @@ class ViewerViewModel(
         viewModelScope.launch {
             try {
                 val pdfFile = findPdfFileByNameUseCase(fileName)
-                _uiState.value = if (pdfFile != null && pdfFile.filePath.isNotEmpty()) {
-                    ViewerUiState.Success(pdfFile.filePath)
-                } else {
-                    ViewerUiState.Error
-                }
+                _uiState.value =
+                    if (pdfFile != null && pdfFile.filePath.isNotEmpty()) {
+                        ViewerUiState.Success(pdfFile.filePath)
+                    } else {
+                        ViewerUiState.Error
+                    }
             } catch (_: Exception) {
                 _uiState.value = ViewerUiState.Error
             }
