@@ -1,6 +1,7 @@
 package dev.seabat.cmp.pdfviewer.screen.viewer
 
 import android.graphics.Bitmap
+import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
 import androidx.compose.foundation.Image
@@ -30,6 +31,8 @@ actual fun PdfView(filePath: String, modifier: Modifier) {
             (0 until renderer.pageCount).map { index ->
                 renderer.openPage(index).use { page ->
                     val bitmap = Bitmap.createBitmap(page.width * 2, page.height * 2, Bitmap.Config.ARGB_8888)
+                    // 背景色を持たない PDF は画面の灰色が透けるため、先に白で塗る
+                    bitmap.eraseColor(Color.WHITE)
                     page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
                     bitmap
                 }
