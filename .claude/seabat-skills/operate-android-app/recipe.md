@@ -30,12 +30,31 @@
 
 ## 画面遷移マップ
 
-未記入（操作して分かったことを書き足す）
+| 画面 | 行き方 |
+|---|---|
+| トップ（PDF 一覧） | アプリ起動直後 |
+| インフォメーション | トップの右上アイコン |
+| オープンソースライセンス一覧 | インフォメーション画面の3行目「オープンソースライセンス」。戻るボタンの content-desc は「戻る」。行タップで本文ダイアログが出て、OK で閉じる。外部リンクは出ない。約153件 |
 
 ## 機能別確認レシピ
 
-未記入（操作して分かったことを書き足す）
+### 共有の受け取り（他アプリから PDF を開く）
+
+- `am start` の `file://` は取り込まれない。content URI に `--grant-read-uri-permission` を付けても、shell では SecurityException になる
+- 手順: `adb push` で PDF を端末に置く → `am start -a android.intent.action.VIEW_DOWNLOADS` で DocumentsUI の Downloads を開く
+  → ファイルをタップ →「Open with」→ 本アプリ → 「Just once」
+- 本アプリの表示名は「シンプルPDFビューア」（トップ画面のタイトル「PDF ビューア」とは別）
+- 「Open with」は2回目以降、本アプリが選択済みで、「Open with シンプルPDFビューア」と「Just once」「Always」だけが出る。
+  座標は `android layout` の JSON の `Just once` の `center` を読んで押す
+
+### トップの PDF 一覧の削除
+
+- 行を右から左へ `adb shell input swipe 1000 <y> 100 <y> 500` でスワイプする（SwipeToDismissBox）。長押し・タップはビューアが開くだけ
 
 ## 操作の注意（このアプリで分かったこと）
 
-未記入（操作して分かったことを書き足す）
+- スクロールが長い画面では、1回の Bash 呼び出しにスクロールと `layout` のループをまとめず、回数を区切る
+  （120 秒のタイムアウトでバックグラウンドに回り、端末の操作が競合した）
+- Mac の負荷が高くエミュレータが ANR になったら、「Close app」ではなく「Wait」を選ぶか、先に負荷を下げる（System UI の「Close app」で画面ロックになった）
+  - ANR が消えないときは、エミュレータを `-no-snapshot-load` でコールドブートすると直った（ロック画面が出るので、ユーザーの解除が要る）
+- `android layout`（uiautomator）を同時に2つ動かすと `already registered!` で落ちる

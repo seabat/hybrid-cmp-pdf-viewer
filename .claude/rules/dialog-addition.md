@@ -13,6 +13,8 @@ CMP (commonMain) の `AlertDialog` は使わない。
 
 参考: https://kotlinlang.org/docs/multiplatform/compose-swiftui-integration.html#use-swiftui-inside-compose-multiplatform
 
+対象外: ライブラリが内部で出すダイアログ（例: AboutLibraries の `LibrariesContainer` がライセンス本文を出すダイアログ、`OssLicensesContent.kt`）は、このルールの対象にしない。
+
 ---
 
 ## アーキテクチャ
@@ -179,6 +181,8 @@ struct {ScreenName}Screen: View {
 ## 判定基準
 
 **チェック対象ファイル**: `AlertDialog`・`.alert`・`onShowAlert` / `onShowXxxAlert` / `onXxxTapped` を追加・変更したファイル
+
+**対象外**: ライブラリが内部で出すダイアログ（例: AboutLibraries の `LibrariesContainer` が出すライセンス本文のダイアログ、`OssLicensesContent.kt`）。DL-1〜DL-4 を適用しない
 
 | ID | 区分 | チェック項目 |
 |---|---|---|

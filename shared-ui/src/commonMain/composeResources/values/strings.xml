@@ -11,8 +11,12 @@
     <string name="information_header">インフォメーション</string>
     <string name="information_version">バージョン</string>
     <string name="information_privacy_policy">プライバシーポリシー</string>
+    <string name="information_oss_licenses">オープンソースライセンス</string>
     <string name="information_screen_lock_title">スクリーンロック未設定</string>
     <string name="information_screen_lock_message">生体認証を使用するには、設定からスクリーンロックを設定してください。</string>
+
+    <!-- OssLicenses -->
+    <string name="oss_licenses_header">オープンソースライセンス</string>
 
     <!-- 生体認証 -->
     <string name="bio_auth_title">生体認証</string>

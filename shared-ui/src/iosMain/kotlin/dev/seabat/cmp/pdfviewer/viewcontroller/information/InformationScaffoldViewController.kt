@@ -22,11 +22,13 @@ fun notifyInformationAuthSuccess() {
  * @param onNavigateBack 戻るボタンをタップしたときに呼ばれるコールバック
  * @param onShowBioAuth バージョンの行をタップしたときに Swift 側の認証プロンプトを表示するコールバック
  * @param onAuthSuccess 生体認証成功時に Swift 側でダイアログを表示するコールバック
+ * @param onNavigateToOssLicenses オープンソースライセンスの行をタップしたときに呼ばれるコールバック
  */
 fun InformationScaffoldViewController(
     onNavigateBack: () -> Unit,
     onShowBioAuth: () -> Unit,
-    onAuthSuccess: () -> Unit = {}
+    onAuthSuccess: () -> Unit = {},
+    onNavigateToOssLicenses: () -> Unit = {}
 ) = ComposeUIViewController {
     val viewModel: InformationViewModel = koinViewModel()
 
@@ -39,6 +41,7 @@ fun InformationScaffoldViewController(
     InformationScaffold(
         onNavigateBack = onNavigateBack,
         onShowBioAuth = onShowBioAuth,
-        onAuthSuccess = onAuthSuccess
+        onAuthSuccess = onAuthSuccess,
+        onNavigateToOssLicenses = onNavigateToOssLicenses
     )
 }

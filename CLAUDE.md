@@ -69,3 +69,14 @@ hybrid-cmp-pdf-viewer/
 | ユースケース / リポジトリ / データソースの追加（Koin 登録を含む） | `.claude/rules/usecase-addition.md` |
 | ダイアログ・アラートの追加 | `.claude/rules/dialog-addition.md` |
 | Android Library モジュールでの BuildConfig 利用 | `.claude/rules/android-buildconfig.md` |
+
+## ライセンス一覧の更新
+
+`gradle/libs.versions.toml` や各モジュールの `build.gradle.kts` の依存を追加・更新したら、
+`./gradlew :shared-ui:exportLibraryDefinitions` を実行し、
+`shared-ui/src/commonMain/composeResources/files/aboutlibraries.json` の差分も同じ PR で commit する。
+JSON はビルドで自動生成されないため、再生成を忘れるとライセンス一覧が古くなる。
+
+手書きで補っている定義ファイル `config/aboutlibraries/libraries/`（`androidx_biometric.json`、`co_touchlab_skie_runtime_kotlin.json`、
+`co_touchlab_skie_runtime_swift.json`）は `exportLibraryDefinitions` では更新されない。
+biometric や SKIE の版を上げたら、これらのファイルの版も手で直す。

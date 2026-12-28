@@ -7,7 +7,8 @@ plugins {
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.ksp)
     alias(libs.plugins.skydoves.navgraph)
-    id("co.touchlab.skie") version "0.10.12"
+    alias(libs.plugins.aboutLibraries)
+    id("co.touchlab.skie") version "0.10.16"
 }
 
 kotlin {
@@ -56,11 +57,33 @@ kotlin {
             implementation(libs.koin.core)
             implementation(libs.koin.androidx.compose)
             implementation(libs.koin.test)
+
+            implementation(libs.aboutlibraries.core)
+            implementation(libs.aboutlibraries.compose.m3)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
         }
+    }
+}
+
+// オープンソースライセンス一覧の元データ（JSON）の生成設定
+// 依存を追加・更新したら `./gradlew :shared-ui:exportLibraryDefinitions` を手で実行し、生成した JSON を commit する
+aboutLibraries {
+    collect {
+        // androidApp だけが依存するライブラリなど、shared-ui の依存から集まらないものを手で補う定義の置き場
+        configPath = file("../config/aboutlibraries")
+    }
+    export {
+        outputFile = file("src/commonMain/composeResources/files/aboutlibraries.json")
+        prettyPrint = true
+    }
+    library {
+        // koin-core-iosarm64 のようなプラットフォーム別の成果物を、元のライブラリ1件にまとめる
+        duplicationMode = com.mikepenz.aboutlibraries.plugin.DuplicateMode.MERGE
+        duplicationRule = com.mikepenz.aboutlibraries.plugin.DuplicateRule.SIMPLE
+        mergePlatformArtifacts = true
     }
 }
 
