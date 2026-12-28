@@ -6,6 +6,8 @@
     <string name="top_size">サイズ: </string>
 
     <!-- Viewer -->
+    <string name="viewer_error_unreadable">PDF を読み込めませんでした</string>
+    <string name="viewer_error_password_required">パスワード付きの PDF は開けません</string>
 
     <!-- Information -->
     <string name="information_header">インフォメーション</string>
