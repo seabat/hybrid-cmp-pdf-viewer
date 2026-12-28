@@ -87,7 +87,7 @@ AI 支援開発に [seabat-skills](https://github.com/seabat/seabat-skills) を�
 
 #### テスト
 
-テストは `shared-domain` / `shared-data` / `shared-ui` の `commonTest` にある。
+テストは `shared-domain` / `shared-data` / `shared-ui` の `commonTest` と、`shared-data` の `iosTest`（iOS の保存処理）にある。
 
 ```shell
 ./gradlew allTests
