@@ -1,0 +1,24 @@
+{
+  "uniqueId": "co.touchlab.skie:runtime-swift",
+  "artifactVersion": "0.10.16",
+  "name": "SKIE Runtime - Swift",
+  "description": "Swift part of the SKIE runtime. It's used to facilitate certain features of SKIE.",
+  "website": "https://skie.touchlab.co",
+  "developers": [
+    {
+      "name": "Touchlab",
+      "organisationUrl": "https://touchlab.co"
+    }
+  ],
+  "organization": {
+    "name": "Touchlab",
+    "url": "https://touchlab.co"
+  },
+  "scm": {
+    "connection": "scm:git:git://github.com/touchlab/SKIE.git",
+    "url": "https://github.com/touchlab/SKIE"
+  },
+  "licenses": [
+    "Apache-2.0"
+  ]
+}

@@ -10,6 +10,7 @@ plugins {
     alias(libs.plugins.ksp) apply false
     alias(libs.plugins.skydoves.navgraph) apply false
     alias(libs.plugins.ktlint) apply false
+    alias(libs.plugins.aboutLibraries) apply false
 }
 
 // 全モジュールに ktlint を適用する（整形: ./gradlew ktlintFormat、検査: ./gradlew ktlintCheck）
