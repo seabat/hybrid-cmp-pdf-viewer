@@ -9,4 +9,13 @@ plugins {
     alias(libs.plugins.kotlinMultiplatform) apply false
     alias(libs.plugins.ksp) apply false
     alias(libs.plugins.skydoves.navgraph) apply false
+    alias(libs.plugins.ktlint) apply false
+}
+
+// 全モジュールに ktlint を適用する（整形: ./gradlew ktlintFormat、検査: ./gradlew ktlintCheck）
+subprojects {
+    apply(plugin = "org.jlleitschuh.gradle.ktlint")
+    configure<org.jlleitschuh.gradle.ktlint.KtlintExtension> {
+        debug.set(true)
+    }
 }

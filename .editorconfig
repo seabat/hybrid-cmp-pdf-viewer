@@ -1,0 +1,39 @@
+root = true
+
+[*.{kt,kts}]
+# @Composable の関数は大文字始まりを許可
+ktlint_function_naming_ignore_when_annotated_with = Composable
+
+# trailing-comma ルールを無効化。コンストラクタ、関数、コレクションなどの最後の要素の後ろにコンマがなくても良い
+ktlint_standard_trailing-comma = disabled
+ij_kotlin_allow_trailing_comma = false
+ij_kotlin_allow_trailing_comma_on_call_site = false
+
+# 関数（またはコンストラクタ）のシグネチャの改行・インデントのルールを無効化
+ktlint_standard_function-signature = disabled
+
+# パラメータリストの改行ルールを無効化（より自然な改行を許可）
+ktlint_standard_parameter-list-wrapping = disabled
+
+# 式本体の改行ルールを無効化（より自然な改行を許可）
+ktlint_standard_expression-body-syntax = disabled
+
+# backing property ルールを無効化（StateFlow の _xxx パターンで使用する）
+ktlint_standard_backing-property = disabled
+ktlint_standard_property-naming = disabled
+
+# Platform.android.kt のような expect/actual のファイル名を許可
+ktlint_standard_filename = disabled
+
+[**/build/**/*.kt]
+ktlint = disabled
+
+[**/*.gradle.kts]
+ktlint = disabled
+
+[**/src/commonTest/kotlin/**/*.kt]
+ktlint = disabled
+
+# iOS の ViewController を作る関数は、画面追加ルールの命名（{ScreenName}XxxViewController）に従い大文字で始める
+[**/src/iosMain/kotlin/**/viewcontroller/**/*.kt]
+ktlint_standard_function-naming = disabled

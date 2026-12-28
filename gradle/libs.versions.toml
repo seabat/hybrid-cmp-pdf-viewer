@@ -1,4 +1,5 @@
 [versions]
+ktlint = "14.2.0"
 agp = "9.2.1"
 android-compileSdk = "36"
 android-minSdk = "26"
@@ -59,3 +60,4 @@ composeCompiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "k
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 skydoves-navgraph = { id = "com.github.skydoves.navgraph", version.ref = "navgraph" }
+ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint" }
