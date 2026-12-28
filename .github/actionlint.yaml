@@ -1,0 +1,6 @@
+# actionlint の設定。
+# ios-release.yml の runs-on: xcode-27 は actions/runner-images の GitHub ホストのランナー（Xcode 27 イメージ）のラベルだが、
+# actionlint（1.7.12）の既知のラベルにないため、ここで既知のラベルとして登録する
+self-hosted-runner:
+  labels:
+    - xcode-27

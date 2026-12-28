@@ -80,3 +80,10 @@ JSON はビルドで自動生成されないため、再生成を忘れるとラ
 手書きで補っている定義ファイル `config/aboutlibraries/libraries/`（`androidx_biometric.json`、`co_touchlab_skie_runtime_kotlin.json`、
 `co_touchlab_skie_runtime_swift.json`）は `exportLibraryDefinitions` では更新されない。
 biometric や SKIE の版を上げたら、これらのファイルの版も手で直す。
+
+## リリースの自動化
+
+`.github/workflows/`・`fastlane/`・`Gemfile`・`.xcode-version`、アプリのバージョンの置き場所
+（`androidApp/build.gradle.kts`・`iosApp/Configuration/Config.xcconfig`）、Bundle ID・applicationId を変えるときは、
+着手前に `docs/release-automation.md` を読む。lane がこれらのファイルの書式を読み取っているため、
+書式を変えるとリリースの時に初めて失敗する。
