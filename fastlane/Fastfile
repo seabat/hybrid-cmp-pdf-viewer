@@ -7,9 +7,9 @@ require_relative "release_helpers"
 # fastlane/README.md を自動生成しない（実行のたびに差分が出るため）
 skip_docs
 
-# TestFlight で配信する内部テストグループの名前。グループ名が未定のため仮の値にしている。
+# TestFlight で配信する内部テストグループの名前。
 # App Store Connect の内部テストグループ名と一致させること（一致しないとどのグループにも配信されない）
-TESTFLIGHT_INTERNAL_GROUP = "Internal Testers"
+TESTFLIGHT_INTERNAL_GROUP = "Nakanishi"
 IOS_TARGET = "iosApp"
 IOS_SCHEME = "iosApp"
 # TestFlight の処理（アップロード後の App Store Connect 側の処理）を待つ上限（秒）。

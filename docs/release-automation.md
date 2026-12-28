@@ -5,7 +5,7 @@ Git Flow の release ブランチ `release/x.y.z`（例: `release/1.1.0`）へ�
 
 | | Android | iOS |
 |---|---|---|
-| 配信先 | Google Play の内部テストトラック | TestFlight の内部テストグループ `Internal Testers`（仮の名前。「iOS」の初回設定の 4） |
+| 配信先 | Google Play の内部テストトラック | TestFlight の内部テストグループ `Nakanishi`（「iOS」の初回設定の 4） |
 | ワークフロー | `.github/workflows/android-release.yml` | `.github/workflows/ios-release.yml` |
 | lane | `fastlane/Fastfile` の `android internal` | `fastlane/Fastfile` の `ios internal` |
 | Environment | `google-play` | `app-store-connect` |
@@ -295,7 +295,7 @@ release/x.y.z へ PR をマージ
             ├─ update_code_signing_settings（作業コピーの Release だけ Manual / Apple Distribution に）
             │    └─ build_app（Release / app-store / export_options でプロファイル指定）
             │       （終了後、失敗時も pbxproj を元の内容へ戻す）
-            └─ upload_to_testflight（テスト内容 / groups: [Internal Testers] / distribute_external: false /
+            └─ upload_to_testflight（テスト内容 / groups: [Nakanishi] / distribute_external: false /
                submit_beta_review: false、処理の完了を最大 45 分待つ）
        6. 後片付け（if: always()）: キーチェーン・プロファイル・.p12 を削除
   └─ 内部テスターに配信 → 実機で確認 → App Store Connect で審査へ提出（手動）
@@ -345,8 +345,8 @@ release/x.y.z へ PR をマージ
 
 #### 4. App Store Connect：内部テストグループ
 
-⚠️ **配信先のグループ名は仮の値 `Internal Testers` にしている。** TestFlight で内部テストグループを作り（またはある
-グループを使い）、`fastlane/Fastfile` の `TESTFLIGHT_INTERNAL_GROUP` をそのグループの名前と一致させる。
+⚠️ **配信先は内部テストグループ `Nakanishi`。** `fastlane/Fastfile` の `TESTFLIGHT_INTERNAL_GROUP` を、TestFlight の
+内部テストグループの名前と一致させておく。グループ名を変えたら、この定数も同じ名前に直す。
 一致しないと、ジョブが成功してもビルドはどのグループにも配信されない。
 
 グループの **「自動配信」（Automatic Distribution）はオフにする**。配信は lane の `upload_to_testflight(groups:)` が行うため、
