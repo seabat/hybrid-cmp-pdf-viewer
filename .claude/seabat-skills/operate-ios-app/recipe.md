@@ -41,6 +41,9 @@
 |---|---|
 | トップ（PDF 一覧） | アプリ起動直後 |
 | インフォメーション | トップの右上アイコン（`tapOn: "インフォメーション"`）。戻るは左上の `戻る` |
+| オープンソースライセンス | インフォメーション画面の3行目 `tapOn: { point: "50%,31%" }`（行は上から バージョン 18% / プライバシーポリシー 24% / オープンソースライセンス 31%） |
+
+- ライセンス画面や PDF ビューアの戻るは、左上の矢印 `{ point: "7%,11%" }`
 
 ## 機能別確認レシピ
 
@@ -48,7 +51,7 @@
 
 1. Face ID を登録済みにする:
    `xcrun simctl spawn "$UDID" notifyutil -s com.apple.BiometricKit.enrollmentChanged 1 && xcrun simctl spawn "$UDID" notifyutil -p com.apple.BiometricKit.enrollmentChanged`
-2. インフォメーション画面で「バージョン」の行をタップする（行にアクセシビリティ文字列がないので座標で押す。例 `tapOn: { point: "50%,17%" }`）
+2. インフォメーション画面で「バージョン」の行をタップする（行にアクセシビリティ文字列がないので座標で押す。例 `tapOn: { point: "50%,18%" }`）
 3. 顔の一致を送る: `xcrun simctl spawn "$UDID" notifyutil -p com.apple.BiometricKit_Sim.pearl.match`（不一致は `pearl.nomatch`）
 4. 期待: アプリの「認証成功」ダイアログ（本文「認証に成功しました」、ボタン `OK`）が出る
 - シミュレータ（iOS 27.2）では、アプリを入れ直しても Face ID の許可ダイアログ（`NSFaceIDUsageDescription` の文言）は出ない。文言の確認は実機で行う
@@ -58,9 +61,30 @@
 1. インフォメーション画面で「プライバシーポリシー」の行をタップする（座標で押す。例 `tapOn: { point: "50%,24%" }`）
 2. 期待: Safari に切り替わり、`seabat.notion.site` のポリシーのページが開く（読み込みに数秒かかる。直後は黒い画面）
 
+### オープンソースライセンス
+
+1. インフォメーション画面の3行目をタップする（`tapOn: { point: "50%,31%" }`）
+2. 一覧は約153件で、アルファベット順（大文字小文字を区別しない）。`swipe: { start: "50%,85%", end: "50%,20%", duration: 300 }` の1回で約6件進む。
+   Koin は約12〜13回、kotlinx-coroutines は約14回、Lifecycle は約15回、終端（WindowManager Core）は約25回
+3. 行タップでライセンス本文のダイアログが出る（OK は `{ point: "87%,92%" }`）。外部リンクは出ない
+
+### PDF の追加・共有
+
+- 確認用データ: `~/Library/Developer/CoreSimulator/Devices/$UDID/data/Containers/Shared/AppGroup/*/File Provider Storage/` の3つのディレクトリすべてに
+  `[test]xxx.pdf` を置くと、ファイル App の「この iPhone 内」に出る（確認用 PDF は `/usr/share/doc/bash/rbash.pdf` が使える）
+- 追加: 「+」（トップ右上 `{ point: "81%,11%" }`）のピッカーは5〜10秒白いまま →「ブラウズ」→「この iPhone 内」→ 1個目 `{ point: "18%,28%" }`
+- 共有: `launchApp: { appId: com.apple.DocumentsApp, stopApp: false }` → ブラウズ → `longPressOn`（1個目 `18%,26%` / 2個目 `50%,26%` / 3個目 `82%,26%`）
+  → メニューの「共有」→ 共有シートの左端「シンプルPDFビューア」`{ point: "17%,49%" }`。
+  シートが開いた直後の `tapOn: "共有"` は「見つからない」で失敗することがあるので、スクリーンショットで確認する
+- テストデータの削除: 一覧の行を `swipe: { start: "90%,22%", end: "10%,22%" }`（長押しはビューアが開く）。
+  ファイル側は `rm -f "${D:?}/${d:?}/File Provider Storage/[test]xxx.pdf"` の形
+
 ## 操作の注意（このアプリで分かったこと）
 
 - インフォメーション画面の本文（Compose）は `inspect_screen` にテキストが出ない。内容の確認はスクリーンショットで行う（行は上から「バージョン」「プライバシーポリシー」）
 - OS の Face ID 画面は `take_screenshot` に写らず、`inspect_screen` にも `a11y: "Face ID"` の要素が出るときと出ないときがある。確実に確かめるには
   `xcrun simctl spawn "$UDID" log show --last 1m --style compact --predicate 'subsystem CONTAINS "LocalAuthentication"'` の `FaceIdViewController ... viewDidAppear` で確かめる
 - `open -a Simulator` が「Simulator という名前のアプリが見つからない」で失敗することがある（Simulator.app の場所が通常と異なる環境）。操作自体は Maestro / simctl でできる
+- `point` のパーセントは整数のみ（`"7%,10.5%"` は `For input string` で失敗する）
+- 本文はすべて Compose なので `inspect_screen` に出ない。確認はスクリーンショットで行う。Safari から戻るときは左上の「◀ アプリ名」を `{ point: "15%,4%" }` で押す
+- Safari が前面に残っていると `simctl launch` だけではアプリが前面に出ないことがある。最初に `launchApp` を `stopApp: true` で起動し直す
