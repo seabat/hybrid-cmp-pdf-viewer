@@ -32,8 +32,8 @@
 
 ### 3. アプリを起動する
 
-- バンドル ID: `dev.seabat.cmp.pdfviewr.HypbridCMPPDFViewer`（`iosApp/Configuration/Config.xcconfig` の `TEAM_ID` が空のときの値）
-- 起動: `xcrun simctl launch "$UDID" dev.seabat.cmp.pdfviewr.HypbridCMPPDFViewer`
+- バンドル ID: `dev.seabat.cmp.pdfviewer`（`iosApp/Configuration/Config.xcconfig` の `TEAM_ID` が空のときの値）
+- 起動: `xcrun simctl launch "$UDID" dev.seabat.cmp.pdfviewer`
 
 ## 画面遷移マップ
 
