@@ -66,9 +66,9 @@ operate-android-app 等）が読む、**このプロジェクト固有の値**�
 
 | 項目 | 値 |
 |---|---|
-| テストの置き場所 | `shared-data/src/commonTest/`、`shared-domain/src/commonTest/`、`shared-ui/src/commonTest/` |
+| テストの置き場所 | `shared-data/src/commonTest/`、`shared-domain/src/commonTest/`、`shared-ui/src/commonTest/`、`shared-data/src/iosTest/` |
 | 必ず書く層 | UseCase、Repository、ViewModel |
-| 書かない層 | UI、プラットフォーム固有の実装（受け入れテストで確認する） |
+| 書かない層 | UI、プラットフォーム固有の実装（受け入れテストで確認する）。ただし、保存形式の変更や移行など、データを失いうる処理は書く |
 
 ## プラットフォーム
 

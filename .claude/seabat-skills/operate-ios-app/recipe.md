@@ -87,4 +87,10 @@
 - `open -a Simulator` が「Simulator という名前のアプリが見つからない」で失敗することがある（Simulator.app の場所が通常と異なる環境）。操作自体は Maestro / simctl でできる
 - `point` のパーセントは整数のみ（`"7%,10.5%"` は `For input string` で失敗する）
 - 本文はすべて Compose なので `inspect_screen` に出ない。確認はスクリーンショットで行う。Safari から戻るときは左上の「◀ アプリ名」を `{ point: "15%,4%" }` で押す
+- `xcrun simctl spawn "$UDID" defaults write` で `[` を含む値は `"'[test]legacy.pdf'"` のように単引用符で囲む（囲まないと `Could not parse` で失敗する）
+- アプリが NSUserDefaults のキーを消したかは `defaults read` ではなく、コンテナの `Library/Preferences/dev.seabat.cmp.pdfviewer.plist` を
+  `plutil -p` で、起動の約 10 秒後に確かめる（`defaults read` は cfprefsd のキャッシュで古い値を返し、ディスクへの反映も数秒〜十数秒遅れる）
+- 旧キーを前提として作るときは、アプリ終了中に `xcrun simctl spawn "$UDID" defaults write dev.seabat.cmp.pdfviewer <key> ...` で書く。
+  `pdf_count` は `-int`、`pdf_0_createdAt` と `pdf_0_size` は `-string`（数値だと読み込まれない）。
+  コンテナの plist ファイルへ直接書く方法は cfprefsd のキャッシュに反映されずアプリが読まないので使わない
 - Safari が前面に残っていると `simctl launch` だけではアプリが前面に出ないことがある。最初に `launchApp` を `stopApp: true` で起動し直す
