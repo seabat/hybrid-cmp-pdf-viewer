@@ -61,10 +61,12 @@ develop ──① 作成（start-release-branch）──► release/x.y.z     �
 | 設定 | 内容 |
 |---|---|
 | Environment `google-play` / `app-store-connect`（Settings → Environments） | Deployment branches and tags を「Selected branches and tags」にし、`release/*`（Ref type: Branch）だけを許可する。許可にないブランチのジョブは「Branch is not allowed to deploy」で止まり、Secrets を読めない |
-| Ruleset `release-branches`（Settings → Rules → Rulesets。新規） | 対象 `refs/heads/release/**/*`。force push 禁止・PR 必須。**削除は禁止しない**（終了後に消すため）。Bypass list の Admin の迂回モードは **「For pull requests only」** にする（「Always」だと管理者の直接 push でアップロードが走る） |
+| Ruleset `release-branches`（Settings → Rules → Rulesets） | 対象 `refs/heads/release/**/*`。force push 禁止・PR 必須（必要な承認の数は 0）。**削除は禁止しない**（終了後に消すため）。Bypass list の Admin の迂回モードは **「For pull requests only」** にする（「Always」だと管理者の直接 push でアップロードが走る） |
 
-- 今ある Ruleset は `main-develop`（`main`・`develop` が対象）だけで、`release/**` は守られていない。上の Ruleset を作るまでは、
-  `release/x.y.z` への直接 push でもアップロードが走る
+- 上の Environment と Ruleset は設定済み（2026-12-28）。Ruleset は `main-develop`（`main`・`develop` が対象）と `release-branches` の2つ。
+  Ruleset を消すと、`release/x.y.z` への直接 push でもアップロードが走る
+- 承認の数を 0 にしているのは、マージできるのが書き込み権限を持つ人（オーナーと Collaborators）だけで、今はオーナー1人のため。
+  1 にしても、オーナーは Admin の迂回で自分の PR をマージできるので守りは変わらない。Collaborators を招待するときは 1 以上に上げる
 - Environment のパターンでは `*` が `/` に一致しないため、`release/1.1.0/x` のような名前は許可されない（Git Flow はこの形を使わない）
 - 確認のコマンド（読み取りだけ）:
 
