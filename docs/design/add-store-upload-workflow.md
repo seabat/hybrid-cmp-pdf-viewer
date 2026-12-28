@@ -47,7 +47,7 @@ GitHub Actions・ストアでしか確かめられない条件（AC-11〜AC-16�
 | AC-3 | Android の lane を、`PLAY_SERVICE_ACCOUNT_JSON`・`ANDROID_UPLOAD_KEYSTORE_PATH`・`ANDROID_UPLOAD_KEYSTORE_PASSWORD`・`ANDROID_UPLOAD_KEY_ALIAS`・`ANDROID_UPLOAD_KEY_PASSWORD` のいずれかが空の状態で実行すると、Gradle のビルドが始まる前に、空の変数名を示すメッセージで失敗する | [端末] |
 | AC-4 | iOS の lane を、`ASC_KEY_ID`・`ASC_ISSUER_ID`・`ASC_KEY_P8`・`IOS_PROFILE_NAME` のいずれかが空の状態で実行すると、ビルドが始まる前に、空の変数名を示すメッセージで失敗する | [端末] |
 | AC-5 | 対象の版のリリースノート（`metadata/release-notes/<versionName>.md`）について、ファイルがない・「App Store / Google Play 掲載文」節がない・節の本文が空・Play の上限 500 文字を超える・TestFlight の上限 4000 バイトを超える、のそれぞれで、lane はビルドの前に理由を示すメッセージで止まる | [端末] |
-| AC-6 | Android の `versionName` / `versionCode` と iOS の `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` が一致しないとき、iOS の lane はビルドの前に「一致していない」旨と両方の値を示して止まる | [端末] |
+| AC-6 | Android の `versionName` / `versionCode` と iOS の `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` が一致しないとき、Android・iOS のどちらの lane もビルドの前に「一致していない」旨と両方の値を示して止まる | [端末] |
 | AC-7 | `iosApp/Configuration/Config.xcconfig` から求めた Bundle ID（`dev.seabat.cmp.pdfviewer` + `TEAM_ID`）が fastlane に設定した Bundle ID と異なるとき、iOS の lane はビルドの前に両方の値を示して止まる | [端末] |
 | AC-8 | テスト用に作ったダミーのアップロード鍵を 4 つの環境変数で渡して `./gradlew :androidApp:bundleRelease` を実行すると、`jarsigner -verify` で署名済みと判定される AAB ができる | [端末] |
 | AC-9 | リポジトリを新しく clone した作業コピー（`xcuserdata` がない状態）で、`xcodebuild -list -project iosApp/iosApp.xcodeproj` にスキーム `iosApp` が表示され、そのスキームの Release 構成の Archive（署名なし: `CODE_SIGNING_ALLOWED=NO`）が成功する | [端末] |
@@ -89,9 +89,9 @@ develop ── start-release-branch ──► release/x.y.z         ※作成の
 共通（決定-1: A）:
 
 - きっかけは `push: branches: ['release/**']` だけ。`workflow_dispatch` は置かない（誤ったブランチから上げてビルド番号を消費するのを防ぐ。番号は取り消せない）
-- ジョブ `upload` に `if: ${{ !github.event.created }}` を付け、ブランチを作った push ではスキップする（作成時はまだ版を上げていないため）
+- ジョブ `upload` に `if: ${{ !github.event.created && !github.event.deleted }}` を付け、ブランチを作った push（作成時はまだ版を上げていないため）と消した push（配信するものがないため）ではスキップする
 - `permissions: contents: read`
-- `concurrency: group: <android|ios>-release-${{ github.event.created }}`、`cancel-in-progress: false`（途中で止めるとストア側に中途半端な状態が残りうるため順番待ち。作成の push が待機中の配信を押し出さないよう、グループ名に `created` を含める）
+- `concurrency: group: <android|ios>-release-${{ github.event.created || github.event.deleted }}`、`cancel-in-progress: false`（途中で止めるとストア側に中途半端な状態が残りうるため順番待ち。作成・削除の push が待機中の配信を押し出さないよう、グループ名に `created || deleted` を含める）
 - Secrets は Environment（`google-play` / `app-store-connect`）に置き、Deployment branches を `release/*` だけに制限する（設定はユーザー。手順は運用ドキュメント）
 - 各 Secret は使うステップの `env:` にだけ渡し、空なら `::error::Secret <名前> が設定されていません` で止める
 - Action の版（2026-12-28 に各リポジトリの Release で確認）:
@@ -131,7 +131,7 @@ develop ── start-release-branch ──► release/x.y.z         ※作成の
 - `Fastfile` の `android internal`:
   1. 必須の環境変数（AC-3 の 5 つ）を確かめる
   2. `PLAY_SERVICE_ACCOUNT_JSON` を Ruby の変数へ移し、`ENV.delete` する（Gradle の子プロセスは環境変数を受け継ぐため、ビルド中に動く第三者のプラグイン・KSP の処理系に署名鍵と Play の鍵の両方を読ませない）
-  3. バージョンとリリースノートを読み、`fastlane/metadata/android/ja-JP/changelogs/<versionCode>.txt` に書き出す（500 文字超なら止める）
+  3. バージョンを読み、iOS のバージョンと一致するか確かめる（AC-6。Gradle の前に止める）。リリースノートを読み、`fastlane/metadata/android/ja-JP/changelogs/<versionCode>.txt` に書き出す（500 文字超なら止める）
   4. `./gradlew :androidApp:bundleRelease`（PR #23 の処理で署名される）
   5. `upload_to_play_store(track: "internal", release_status: "completed", aab: <AAB のパス>, json_key_data: <2 の値>, skip_upload_apk: true, skip_upload_metadata: true, skip_upload_images: true, skip_upload_screenshots: true)`（Play Console で手入力している掲載情報を上書きしない。`supply` の既定は「上げる」）— 決定-3
 - `Fastfile` の `ios internal`:
@@ -192,6 +192,7 @@ Android の Secret 名は、PR #23 の環境変数名に `_BASE64` を足した 
 
 - `.github/workflows/android-release.yml`
 - `.github/workflows/ios-release.yml`
+- `.github/actionlint.yaml`（実装時に追加。actionlint 1.7.12 が `runs-on: xcode-27` を未知のラベルとしてエラーにするため、既知のラベルとして登録する）
 - `fastlane/Appfile`
 - `fastlane/Fastfile`
 - `fastlane/release_helpers.rb`
@@ -200,7 +201,7 @@ Android の Secret 名は、PR #23 の環境変数名に `_BASE64` を足した 
 - `.ruby-version`
 - `.xcode-version`
 - `docs/release-automation.md`
-- （AC-9 で必要と分かった場合のみ）`iosApp/iosApp.xcodeproj/xcshareddata/xcschemes/iosApp.xcscheme`
+- ~~（AC-9 で必要と分かった場合のみ）`iosApp/iosApp.xcodeproj/xcshareddata/xcschemes/iosApp.xcscheme`~~ → 不要（実装時に確認: 新しく clone した作業コピーで xcodebuild がスキーム `iosApp` を自動で作り、Release の署名なし Archive も成功した）
 
 ### 変更
 
@@ -351,9 +352,48 @@ Android の Secret 名は、PR #23 の環境変数名に `_BASE64` を足した 
 
 ## 10. 受け入れテスト
 
-| ID | 結果 | 備考 |
-|---|---|---|
-| （未実施） | | |
+受け入れ条件の検証タグは AC-1〜AC-16 すべて `[端末]` だが、AC-1〜AC-10 はコマンドの結果で判定できるため、確かめ方は `コマンド`（`run local` で実行）にした。
+AC-11〜AC-16 は Secrets とストアへの接続が要り、この開発環境では実行できない。確かめ方を `ユーザー確認` とし、どの `run` でも実行せず、ユーザーが下の「ユーザーが GitHub・ストアで確かめる手順」で確かめる（結果列は `ユーザー確認` 列）。
+AD-1〜AD-4 は受け入れ条件にひもづかない追加確認（このブランチに入っている iOS の iCloud バックアップ除外・一覧の plist 移行 7311a75、Android の `allowBackup=false` f80bfc3、設計 7 節の確認事項）。
+
+### 受け入れ条件の確認
+
+| No. | AC | 確かめ方 | 対象 | 目的 | 手順 | 期待 | android | ios | ローカル | ユーザー確認 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| AT-1 | AC-1 | コマンド | ローカル | 2 つのワークフローに構文エラーがない | 1) `ls .github/workflows/android-release.yml .github/workflows/ios-release.yml` 2) リポジトリのルートで `actionlint` を実行 | 1) 2 ファイルとも存在 2) 終了コード 0、エラー出力 0 件 | 対象外 | 対象外 | PASS 2026-12-28: 2 ファイルとも存在。`actionlint` 終了コード 0、出力 0 件 | 対象外 |
+| AT-2 | AC-2 | コマンド | ローカル | Fastfile が読み込め、2 つの lane が出る | `bundle exec fastlane lanes` を実行 | 終了コード 0。出力に `android internal` と `ios internal` が含まれる | 対象外 | 対象外 | PASS 2026-12-28: `bundle exec fastlane lanes` 終了コード 0。`fastlane android internal` と `fastlane ios internal` が出る | 対象外 |
+| AT-3 | AC-3 | コマンド | ローカル | Android の lane が、必須の環境変数の欠けでビルドの前に止まる | 1) 5 つの変数（`PLAY_SERVICE_ACCOUNT_JSON`・`ANDROID_UPLOAD_KEYSTORE_PATH`・`ANDROID_UPLOAD_KEYSTORE_PASSWORD`・`ANDROID_UPLOAD_KEY_ALIAS`・`ANDROID_UPLOAD_KEY_PASSWORD`）にダミー値 `x` を入れ、1 つずつ空にして `timeout 120 bundle exec fastlane android internal` を 5 回実行 2) 5 つとも空にして 1 回実行 | いずれも終了コード 0 以外。「環境変数が設定されていません: <空にした変数名>」と出て（2 は 5 つの名前が並ぶ）、出力に Gradle の起動（`gradlew`・`bundleRelease`）がない | 対象外 | 対象外 | PASS 2026-12-28: 5 変数を 1 つずつ空にした 5 回とも終了コード 1。「環境変数が設定されていません: <空にした変数名>」。5 つとも空にした 1 回も終了コード 1 で 5 つの名前が並ぶ。Gradle の実行（gradlew・bundleRelease）の出力は 0 件 | 対象外 |
+| AT-4 | AC-4 | コマンド | ローカル | iOS の lane が、必須の環境変数の欠けでビルドの前に止まる | 1) 4 つの変数（`ASC_KEY_ID`・`ASC_ISSUER_ID`・`ASC_KEY_P8`・`IOS_PROFILE_NAME`）にダミー値 `x` を入れ、1 つずつ空にして `timeout 120 bundle exec fastlane ios internal` を 4 回実行 2) 4 つとも空にして 1 回実行 | いずれも終了コード 0 以外。「環境変数が設定されていません: <空にした変数名>」と出て、出力に `xcodebuild`・App Store Connect への通信がない | 対象外 | 対象外 | PASS 2026-12-28: 4 変数を 1 つずつ空にした 4 回とも終了コード 1。「環境変数が設定されていません: <変数名>」。4 つとも空は 4 つの名前が並ぶ。xcodebuild・ストアへの通信の実行出力は 0 件（エラー時のソース抜粋に「xcodebuild」の文字が出るだけ） | 対象外 |
+| AT-5 | AC-5 | コマンド | ローカル | リリースノートの不備 5 種で、ビルドの前に理由を示して止まる | 1) `metadata/release-notes/` がまだ無いことを確かめる 2) `bundle exec ruby -e 'require "./fastlane/release_helpers"; <関数>("<版>")'` で次を呼ぶ。a) ファイルなし（`play_release_notes("0.0.0-at5-none")`）b) 節なしのファイルを一時作成 c) 節の本文が空 d) 本文 501 文字（`play_release_notes`）e) 本文 4001 バイト以上（日本語 1334 文字。`testflight_changelog`）f) 正常系: 本文 500 文字（Play）と 4000 バイト（TestFlight）以下が通る 3) 現在の版のノートが無い状態で、AT-3 / AT-4 のダミー環境変数（全部入り）で Android・iOS の lane を実行 4) 一時ファイル（`0.0.0-at5-*.md`）と、作ったなら `metadata/` を削除 | a〜e は理由（ファイルがない・節がない・節が空・N 文字で上限 500 超・N バイトで上限 4000 超）を示して失敗。f は成功。3 は両 lane とも「リリースノートがありません」で止まり、Gradle・xcodebuild・ストアへの通信がない（版の不一致で先に止まる場合は AT-6 の前提が崩れているため FAIL） | 対象外 | 対象外 | PASS 2026-12-28: 開始時 `metadata/` なし。a) 「リリースノートがありません: …/0.0.0-at5-none.md」 b) 節なしは `…に「## App Store / Google Play 掲載文」節がありません`（release_helpers.rb 37 行）で終了コード 1 c) 節が空は `…節が空です`（42 行）で終了コード 1 d) 「501 文字あり、Play の上限 500 文字を超えています」 e) 日本語 1334 文字は「4002 バイト（UTF-8）あり、TestFlight の上限 4000 バイトを超えています」 f) Play 500 文字は通過（500）、TestFlight 4000 バイトは通過、4001 バイトは失敗、日本語 1333 文字（3999 バイト）は通過。3) ダミー全部入りの両 lane とも終了コード 1 で「リリースノートがありません: …/metadata/release-notes/1.0.md」。両 lane とも「アップロード対象: 1.0 (1)」まで進み、Gradle・xcodebuild・アップロードの実行 0 件（版の不一致で先に止まっていない）。一時ファイルと `metadata/` は削除済み | 対象外 |
+| AT-6 | AC-6 | コマンド | ローカル | 両 OS のバージョン不一致で、両 lane がビルドの前に止まる | 1) `bundle exec ruby -e 'require "./fastlane/release_helpers"; p ios_version, android_version'` で現在の値が一致していることを確かめる 2) `verify_same_version!(["1.0.0", 1], ["1.0.1", 1])`（名前だけ違う）と `verify_same_version!(["1.0.0", 1], ["1.0.0", 2])`（番号だけ違う）と一致する組を呼ぶ 3) `fastlane/Fastfile` で `verify_same_version!` の行番号が、`android internal` では `gradle(`、`ios internal` では `build_app(` / `update_code_signing_settings(` より前にあることを `grep -n` で確かめる | 1) 一致 2) 不一致の 2 つは「一致していません」と iOS・Android 両方の版と番号を示して失敗、一致する組は成功 3) どちらの lane も、比較が最初のビルド処理より前にある | 対象外 | 対象外 | PASS 2026-12-28: 現在値は ios_version=["1.0", 1]、android_version=["1.0", 1] で一致。名前違いは「iOS 1.0.0 (1) / Android 1.0.1 (1)」、番号違いは「iOS 1.0.0 (1) / Android 1.0.0 (2)」で失敗、一致する組は成功。Fastfile の行番号は Android が `verify_same_version!` 48 行 < `gradle(` 59 行、iOS が 95 行 < `update_code_signing_settings(` 118 行・`build_app(` 127 行 | 対象外 |
+| AT-7 | AC-7 | コマンド | ローカル | Bundle ID の食い違いで iOS の lane がビルドの前に止まる | 1) `ios_bundle_identifier`（現在の `Config.xcconfig`）が `fastlane/Appfile` の `dev.seabat.cmp.pdfviewer` と一致することを確かめる 2) `Config.xcconfig` を一時ディレクトリに複製して `TEAM_ID` に値を入れ、`ios_bundle_identifier(<複製>)` が `dev.seabat.cmp.pdfviewer<TEAM_ID>` になることを確かめる 3) 2 の値と Appfile の値で `verify_bundle_identifier!` を呼ぶ 4) `grep -n` で `ios internal` の中で `verify_bundle_identifier!` が `build_app(` より前にあることを確かめる | 1) 一致 3) 「Bundle ID が上げる先と一致していません」と、`Config.xcconfig` の値と Appfile の値の両方を示して失敗 4) ビルドより前 | 対象外 | 対象外 | PASS 2026-12-28: 現在の `ios_bundle_identifier` = `dev.seabat.cmp.pdfviewer`（Appfile 6 行と一致）。`iosApp/Configuration/Config.xcconfig` を複製して TEAM_ID=ABCDE12345 にすると `dev.seabat.cmp.pdfviewerABCDE12345`。`verify_bundle_identifier!` は「Config.xcconfig dev.seabat.cmp.pdfviewerABCDE12345 / fastlane/Appfile dev.seabat.cmp.pdfviewer」を示して失敗。Fastfile では `verify_bundle_identifier!` 96 行 < `build_app(` 127 行 | 対象外 |
+| AT-8 | AC-8 | コマンド | ローカル | アップロード鍵で署名された AAB ができる | 1) 一時ディレクトリに `keytool -genkeypair` でダミーの鍵（PKCS12。別名・パスワードは適当）を作る 2) `ANDROID_UPLOAD_KEYSTORE_PATH`・`ANDROID_UPLOAD_KEYSTORE_PASSWORD`・`ANDROID_UPLOAD_KEY_ALIAS`・`ANDROID_UPLOAD_KEY_PASSWORD` に渡して `./gradlew :androidApp:bundleRelease` 3) `jarsigner -verify androidApp/build/outputs/bundle/release/androidApp-release.aab` 4) ダミー鍵を削除（AAB は `build/` 配下で git 対象外） | 2) BUILD SUCCESSFUL 3) 出力に `jar verified.` があり、`jar is unsigned` がない | 対象外 | 対象外 | PASS 2026-12-28: ダミー PKCS12 鍵で `./gradlew :androidApp:bundleRelease` が成功（終了コード 0）。`jarsigner -verify` に「jarが検証されました。」（jar is unsigned は出ない）。ダミー鍵は削除済み | 対象外 |
+| AT-9 | AC-9 | コマンド | ローカル | 新しい clone でも iOS の Release の署名なし Archive が通る | 1) `git clone file://<リポジトリ> <一時ディレクトリ>` を現在のブランチで作る（commit 済みの内容が対象。未 commit の変更は含まれない） 2) `xcuserdata` が無いことを確かめる 3) `xcodebuild -list -project iosApp/iosApp.xcodeproj` 4) `xcodebuild archive -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Release -destination 'generic/platform=iOS' -archivePath <一時>/iosApp.xcarchive CODE_SIGNING_ALLOWED=NO`（Kotlin/Native の初回ビルドで時間がかかる。タイムアウトは 30 分以上にする） 5) 一時ディレクトリを削除 | 2) `xcuserdata` なし 3) Schemes に `iosApp` がある 4) `** ARCHIVE SUCCEEDED **` | 対象外 | 対象外 | PASS 2026-12-28: `git clone file://…`（ブランチ先頭 be7c155）。`xcuserdata` 0 件。`xcodebuild -list` の Schemes に `iosApp`。Release の署名なし Archive は `** ARCHIVE SUCCEEDED **`（終了コード 0）。Archive の Info.plist の `ITSAppUsesNonExemptEncryption` も `false`。シミュレータは使っていない。clone・Archive は削除済み | 対象外 |
+| AT-10 | AC-10 | コマンド | ローカル | 既存の検証が変更前と同じく成功する | 1) `./gradlew ktlintCheck :androidApp:lintDebug` 2) `./gradlew allTests` 3) `./gradlew :androidApp:assembleDebug` 4) `xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug -destination 'generic/platform=iOS Simulator' build` | 4 つとも成功（ログは成否の行だけ読む） | 対象外 | 対象外 | PASS 2026-12-28: 1) `ktlintCheck :androidApp:lintDebug` 成功 2) `allTests` 成功 3) `:androidApp:assembleDebug` 成功 4) `xcodebuild … Debug / iOS Simulator build` が `** BUILD SUCCEEDED **`（4 つとも終了コード 0） | 対象外 |
+
+### ユーザーが GitHub・ストアで確かめる条件（実行しない）
+
+Secrets・Environment・Ruleset・ストア側の設定が済んでから、ユーザーが行う。手順に出てくる版は、自動化のためだけに番号を消費しないよう、次の実際のリリースの準備の PR で動かす（`docs/release-automation.md` の「初回の動かし方」）。結果は `ユーザー確認` 列に記録する。
+
+| No. | AC | 確かめ方 | 対象 | 目的 | 手順 | 期待 | android | ios | ローカル | ユーザー確認 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| AT-11 | AC-11 | ユーザー確認 | ユーザー | release ブランチを作っただけではアップロードされない | 1) `start-release-branch` で `release/x.y.z` を作って push 2) GitHub の Actions タブで `android-release` と `ios-release` の実行を開く | 2 つの実行とも、ジョブ `upload` が Skipped。Play Console・App Store Connect に新しいビルドがない | 対象外 | 対象外 | 対象外 | 未実施（実行不可: GitHub への push が要る） |
+| AT-12 | AC-12 | ユーザー確認 | ユーザー | release 以外のブランチでは動かない | `develop`・`feature/*`・`main` に push（または PR のマージ）したあと、Actions タブを見る | その push に対する `android-release` / `ios-release` の実行が作られない | 対象外 | 対象外 | 対象外 | 未実施（実行不可: GitHub への push が要る） |
+| AT-13 | AC-13 | ユーザー確認 | ユーザー | Play の内部テストにリリースができる | 1) 準備の PR（版の更新とリリースノート）を `release/x.y.z` にマージ 2) `android-release` の完了を待つ 3) Play Console の「テスト > 内部テスト」を開く | ワークフローが成功。内部テストにその versionCode のリリースがあり、リリースノートが入っている | 対象外 | 対象外 | 対象外 | 未実施（実行不可: Secrets・Play Console の設定が要る） |
+| AT-14 | AC-14 | ユーザー確認 | ユーザー | TestFlight の内部テストグループに配信される | 1) AT-13 と同じマージ 2) `ios-release` の完了を待つ（最大 45 分の処理待ちを含む） 3) App Store Connect の TestFlight で、そのバージョンとビルド番号を開く | ワークフローが成功。ビルドが内部テストグループ（`Internal Testers` または合わせた名前）に配信され、「テスト内容」にノートが入っている。輸出コンプライアンスの質問が出ていない | 対象外 | 対象外 | 対象外 | 未実施（実行不可: Secrets・App Store Connect の設定が要る） |
+| AT-15 | AC-15 | ユーザー確認 | ユーザー | Secret が欠けていると、ビルドの前に止まる | 1) Environment の Secret を 1 つだけ一時的に消す（または名前を変える）2) `release/x.y.z` に push してワークフローを動かす 3) Secret を戻す | ジョブがビルドのステップより前に失敗し、ログに「Secret <欠けた名前> が設定されていません」と出る。ストアには何も上がらない | 対象外 | 対象外 | 対象外 | 未実施（実行不可: Secrets の設定が要る） |
+| AT-16 | AC-16 | ユーザー確認 | ユーザー | 使用済みのビルド番号なら、Archive の前に止まる | App Store Connect に同じ版で同じ（または大きい）ビルド番号があるまま、`ios-release` を動かす（AT-14 の成功後に同じ番号で再実行する） | ジョブが Archive の前に失敗し、ビルド番号を上げる必要がある旨が出る | 対象外 | 対象外 | 対象外 | 未実施（実行不可: App Store Connect への接続が要る） |
+
+### 追加確認（受け入れ条件にひもづかない）
+
+設計書の範囲外だがこのブランチに入っている、アプリの動作に関わる変更の確認。結果が FAIL でも、設計書の受け入れ条件の合否には含めず、差戻しの判断は呼び出し元が行う。Android の `allowBackup=false` は動作の変化がバックアップの復元に限られ、シミュレータ・エミュレータで再現できないため、設定値の確認（AD-3）にとどめ、Android の端末ケースは置かない。
+
+| No. | AC | 確かめ方 | 対象 | 目的 | 手順 | 期待 | android | ios | ローカル | ユーザー確認 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| AD-1 | なし（7311a75） | 端末 | ios | iOS で PDF の追加・一覧・閲覧・削除が壊れていない（保存先が plist になった後の通常操作） | 1) 操作レシピの起動手順で標準端末にビルド・インストール・起動 2) レシピの「PDF の追加・共有」に従い `[test]追加確認.pdf` を追加 3) トップの一覧に `[test]追加確認` が出る 4) 行をタップして PDF ビューアで開き、戻る 5) アプリを終了して再起動 6) 一覧にまだ出る 7) `xcrun simctl get_app_container "$UDID" dev.seabat.cmp.pdfviewer data` のコンテナで `Documents/pdfs/pdf_list.plist` が存在する 8) 行を左スワイプで削除 9) 再起動して一覧に出ない | 3) 一覧に表示 4) ページが表示される 6) 再起動後も残る 7) plist あり 8)9) 削除され、再起動後も出ない。クラッシュ・空白画面なし。後始末: `[test]` のデータ（アプリ内の行と File Provider Storage のファイル）を削除 | 対象外 | PASS（2026-12-28 / iPhone 18 Pro iOS 27.2 シミュレータ） | 対象外 | 対象外 |
+| AD-2 | なし（7311a75） | 端末 | ios | 以前の版が NSUserDefaults に保存した一覧が plist に移り、古いキーが消える | 1) 起動中ならアプリを終了。既存の `Documents/pdfs/pdf_list.plist` があれば一時ディレクトリに退避して削除（移行は plist が無いときだけ走るため。テスト後に戻す） 2) コンテナの `Documents/pdfs/` に `[test]legacy.pdf`（`/usr/share/doc/bash/rbash.pdf` の複製）を置く 3) `xcrun simctl spawn "$UDID" defaults write dev.seabat.cmp.pdfviewer` で `pdf_count`（-int 1）・`pdf_0_name`・`pdf_0_displayName`（`[test]legacy`）・`pdf_0_createdAt`・`pdf_0_size`・`pdf_0_filePath`（`pdfs/[test]legacy.pdf`）を書き、`defaults read` で書けたことを確かめる 4) アプリを起動 5) 一覧を見る 6) `pdf_list.plist` の有無と、`defaults read dev.seabat.cmp.pdfviewer` に `pdf_count`・`pdf_0_*` が残っていないことを確かめる 7) `[test]legacy` を開いてビューアで表示できることを確かめる 8) コンテナ上の `Documents/pdfs` に `xattr -l` を実行し、除外の印 `com.apple.metadata:com_apple_backup_excludeItem` が付いていることを確かめる 9) アプリを終了し、古いキーを別の値（`[test]legacy2`）で再度書いて起動し、一覧が変わらず（上書きされず）古いキーだけ消えることを確かめる 10) 後始末: `[test]` の行・ファイルを削除し、退避した plist を元に戻す | 5) `[test]legacy` が 1 件出る 6) plist ができ、古いキーが 0 件 7) 表示できる 8) 印が付いている 9) 一覧は `[test]legacy` のまま、古いキーは消える。クラッシュなし。`defaults write` が反映されず前提を作れない場合は FAIL にせず「要確認」で返す | 対象外 | PASS（2026-12-28 / iPhone 18 Pro iOS 27.2 シミュレータ） | 対象外 | 対象外 |
+| AD-3 | なし（f80bfc3） | コマンド | ローカル | Android の自動バックアップが無効になっている | 1) `grep -n 'allowBackup' androidApp/src/main/AndroidManifest.xml` 2) `./gradlew :androidApp:processDebugMainManifest` のあと、`androidApp/build/intermediates/merged_manifest/debug/` 配下のマージ後のマニフェストを `grep allowBackup` | 1) `android:allowBackup="false"` 2) マージ後も `false`（ライブラリが `true` で上書きしていない） | 対象外 | 対象外 | PASS 2026-12-28: `androidApp/src/main/AndroidManifest.xml` 7 行目が `android:allowBackup="false"`。`processDebugMainManifest` 後のマージ後マニフェスト（debug）24 行目も `false` | 対象外 |
+| AD-4 | なし（設計 4.4・7 節） | コマンド | ローカル | 輸出コンプライアンスの申告と `.gitignore` の追加が意図どおり | 1) `plutil -extract ITSAppUsesNonExemptEncryption raw iosApp/iosApp/Info.plist` 2) AT-9 の Archive が残っていれば、その `Info.plist` でも同じ確認（なければ省く） 3) `git ls-files -ci --exclude-standard` 4) `git check-ignore -v fastlane/report.xml fastlane/build/x fastlane/metadata/android/x vendor/bundle/x androidApp/release/x` | 1)2) `false` 3) 出力なし（追跡済みのファイルが無視対象に当たっていない） 4) 5 つとも `.gitignore` の行が示される | 対象外 | 対象外 | PASS 2026-12-28: 1) `ITSAppUsesNonExemptEncryption` = `false` 2) AT-9 の Archive の `Info.plist` も `false` 3) `git ls-files -ci --exclude-standard` は出力なし 4) 5 つとも `.gitignore` の行が示された（24 行 fastlane/report.xml、28 行 fastlane/build/、26 行 fastlane/metadata/android/、30 行 vendor/bundle/、33 行 androidApp/release/） | 対象外 |
 
 ## 11. 承認の材料
 
@@ -493,4 +533,143 @@ Android の Secret 名は、PR #23 の環境変数名に `_BASE64` を足した 
 - 対象: `.claude/seabat-skills/profile.md`（承認要）
 - 変更内容: 「追加検証」のコマンドに `actionlint` を入れ、`.github/workflows/` を変えたときだけ実行する
 - 理由: ワークフローの書き間違いは、release ブランチへマージしてストアへ上げる時まで表に出ません。開発中の検証で見つけられるようにします
+<!-- /user-report -->
+
+### レビュー（1周目）
+
+<!-- user-report:review -->
+### R-1 Android だけが、両 OS のバージョンの食い違いを確かめずに上げてしまう
+- 区分: 推奨
+- 起きること: 準備の PR で Android のバージョンだけを上げて（例: 1.1.0 (2)）、iOS を上げ忘れたまま release ブランチにマージすると、Android は Play の内部テストに上がり、番号 2 を使ってしまいます。iOS は「一致していない」で止まります。iOS のバージョンを直してもう一度マージすると、今度は Android が「番号 2 は使用済み」で失敗するので、両方の番号を上げ直すことになります。
+- 原因: `fastlane/Fastfile` の iOS の手順だけが、両 OS のバージョンを比べる処理（`verify_same_version!`）を呼んでいます。Android の手順は呼んでいません。
+- 直すと: Android の手順でもビルドの前に同じ比較をするので、食い違いがあれば両 OS とも何も上げずに止まり、番号を無駄にしません。
+### R-2 release ブランチを消したときにワークフローが動く可能性がある
+- 区分: 推奨（GitHub が実際に動かすかは確信がありません）
+- 起きること: リリースの最後に release ブランチを消すと、GitHub はそれを push として扱い、既定のブランチのコードでアップロードのジョブを始める可能性があります。その場合、Android はビルドしてから Play に「番号が使用済み」で断られて失敗し、iOS は番号のチェックで止まります。ストアには何も上がりませんが、失敗した実行が残り、ランナーの費用もかかります。
+- 原因: 2 つのワークフローは、ジョブを飛ばす条件が「ブランチを作ったとき（`created`）」だけで、「消したとき（`deleted`）」を含んでいません。運用ドキュメントには「削除では動かない」と書いてあります。
+- 直すと: 条件に「消したとき」を足せば、仮に動いてもジョブは飛ばされます。副作用はありません。
+### R-3 iOS の一時キーチェーンで、証明書の鍵をすべてのアプリに使わせる指定がある
+- 区分: 推奨
+- 起きること: CI の途中で、署名用の秘密鍵を codesign 以外のプログラムも確認なしで使えます。キーチェーンは一時的なものでジョブの最後に消すので、実際の害は小さいです。
+- 原因: `.github/workflows/ios-release.yml` の証明書を取り込む処理（`security import`）に、すべてのアプリを許す `-A` が付いています。codesign だけに許す指定もすでにあります。
+- 直すと: `-A` を外せば、鍵を使えるのは codesign と security だけになります。署名の動きは変わりません。
+### R-4 Android の自動バックアップを止めた変更は、ユーザーのデータの引き継ぎにも影響する
+- 区分: 推奨
+- 起きること: このブランチの最後の commit で `allowBackup` を false にしたため、この版をストアで配った後は、機種変更や再インストールで PDF の一覧や設定が戻らなくなります。
+- 原因: `androidApp/src/main/AndroidManifest.xml` の設定の変更（ご自身の判断で別の commit にしたもの）。ストアへのアップロードの設計書には書かれていません。
+- 直すと: 意図どおりなら直す必要はありません。PR の説明に理由と「データが戻らなくなる」影響を書いておくと、後で経緯が分かります。
+### R-5 iOS で更新すると PDF の一覧が空になり、古いファイル名も iCloud に残り続ける
+- 区分: 必須
+- 起きること: すでに PDF を登録している iPhone でこの版に更新すると、一覧が空になります。PDF 本体は端末に残りますが、アプリから表示も削除もできなくなります。さらに、前の版が保存したファイル名などは端末の設定データに残り、iCloud バックアップに含まれ続けます。「iCloud に送らない」というこの変更の目的が、既存の利用者では果たせません。
+- 原因: `shared-data/src/iosMain/.../PdfListDataSource.kt` の読み込みは新しい plist ファイルだけを見ます。前の版が NSUserDefaults に保存した一覧を読み移す処理も、古い値を消す処理もありません。
+- 直すと: 新しいファイルがなく古い一覧があるときに、一度だけ古い一覧を読んで新しいファイルに保存し、古い値を消します。更新しても一覧はそのままで、ファイル名も iCloud から外れます。前の版をご自身の端末以外に一度も配っていないなら、移す処理は省いてもかまいません（その場合も古い値を消す処理は入れるのが望ましいです）。
+### R-6 PDF を追加・削除しないと、既存の PDF がバックアップから外れない
+- 区分: 必須
+- 起きること: 更新した後に PDF を見るだけで追加も削除もしないと、保存済みの PDF は iCloud バックアップの対象のままです。
+- 原因: `PdfStorageDirectory.kt` の、フォルダに「バックアップしない」の印を付ける処理は、一覧を保存するときにしか呼ばれません。保存は、トップ画面で PDF を追加・削除したときにしか起きません。
+- 直すと: 一覧を読み込むとき（起動のたび）にも印を付けるので、更新後に最初に起動した時点で、既存の PDF もバックアップから外れます。R-5 の移す処理の中でも同じ処理を通すと、まとめて直せます。
+### R-7 「バックアップしない」の印付けに失敗しても気づけない
+- 区分: 推奨
+- 起きること: 保存用のフォルダの作成や印付けがまれに失敗したとき、エラーが記録されず、PDF がバックアップに含まれたままでも分かりません。
+- 原因: `PdfStorageDirectory.kt` が、フォルダの作成と印付けの成否を受け取らずに捨てています。
+- 直すと: 失敗したらログを出すので、原因を調べられます。アプリの動きは変わりません。
+### R-8 iOS のバックアップ除外も、今回の設計書にない変更として PR に書いておく
+- 区分: 推奨
+- 起きること: ストアへのアップロードの PR に、データの保存方法の変更（iOS のバックアップ除外と保存形式の変更）が入ります。PR の説明に書かれていないと、後から経緯を追えません。
+- 原因: この変更はご自身の判断で別の commit にしたもので、設計書の受け入れ条件には含まれていません。
+- 直すと: PR の説明に、目的（端末の外へ送らない方針）と、更新したときの影響（R-5）を書いておけば、後で経緯が分かります。
+<!-- /user-report -->
+
+<!-- user-report:proposal -->
+### 提案-1 iOS 側の保存処理の単体テストを、プロファイルの対象に入れる
+- 対象: `.claude/seabat-skills/profile.md`（承認要）
+- 変更内容: 単体テストの置き場所に `shared-data/src/iosTest/` を足します。「プラットフォーム固有の実装はテストを書かない」という決まりには、「保存形式の変更や移行など、データを失いうる処理は書く」という例外を足します
+- 理由: 今回、iOS の保存方法を変えたときにテストが追加されました。しかし今の決まりでは、テストを書く工程が iOS 側のテストを書かず、置き場所も知りません。そのため、更新で一覧が消える問題（R-5）のような不具合を、テストで防げません
+<!-- /user-report -->
+
+### レビュー（2周目）
+
+<!-- user-report:review -->
+新しく直す必要のある問題はありません。前回の指摘のうち、R-1・R-2・R-3・R-5・R-6 は直っていることを確かめました。残っているのは、すでに扱いを決めてある次の3件です。
+
+### R-4 Android の自動バックアップを止めた変更が設計書にない
+- 区分: 推奨（PR の説明で対応する予定）
+- 起きること: 機種変更や再インストールのとき、Google のバックアップから PDF の一覧と PDF が戻らなくなります。
+- 原因: `androidApp/src/main/AndroidManifest.xml` の `android:allowBackup` を `true` から `false` にしたためです。ストアへのアップロードの設計書には、この変更がありません。
+- 直すと: コードは変えません。PR の説明に、意図して入れた変更であることと影響を書くので、レビューする人が理由を分かります。
+
+### R-7 iOS で、バックアップから外す印付けに失敗しても気づけない
+- 区分: 推奨（見送りに決めてある）
+- 起きること: まれに印付けが失敗すると、PDF が iCloud バックアップに入ったままになります。失敗したという記録も残りません。
+- 原因: `PdfStorageDirectory.kt` の `prepare()` が、`setResourceValue` の結果とエラーを捨てているためです。
+- 直すと: 失敗したときにログが残り、調べられるようになります。アプリの動きは変わりません。
+
+### R-8 iOS のバックアップ除外と一覧の保存先の変更が設計書にない
+- 区分: 推奨（PR の説明で対応する予定）
+- 起きること: 実害はありません。ただ、設計書だけを読んだ人には、この変更の理由が分かりません。
+- 原因: iOS の PDF と一覧を iCloud バックアップから外し、一覧の保存先を NSUserDefaults から plist ファイルに移した commit（7311a75）が、設計書の範囲の外にあるためです。
+- 直すと: コードは変えません。PR の説明に、変更の理由と、古い一覧を移してから消す動きを書きます。
+<!-- /user-report -->
+
+### 受け入れテスト（ローカル）
+
+<!-- user-report:test -->
+なし
+<!-- /user-report -->
+
+### 受け入れテスト（ios）
+
+<!-- user-report:test -->
+### AD-1 iOS の PDF 追加・一覧・閲覧・削除
+- 確かめたこと: 保存先が plist に変わった後も、iOS で PDF の追加・一覧表示・閲覧・再起動後の保持・削除が通常どおり動くか。
+- 期待: 追加した PDF が一覧に出て、ビューアで開ける。再起動後も残り、削除すると再起動後も出ない。plist が存在し、クラッシュも空白画面もない。
+- 起きたこと: 期待どおりに動いた。
+- 判定: 問題なし（PASS）
+### AD-2 旧バージョンの一覧の移行
+- 確かめたこと: 以前の版が NSUserDefaults に保存した一覧が plist に移り、古いキーが消えるか。移行後の PDF が開けるか。保存先に iCloud バックアップ除外の印が付くか。
+- 期待: 一覧に 1 件出て plist ができ、古いキーが消える。ビューアで表示でき、除外の印が付く。旧キーを再度書いても一覧は上書きされず、旧キーだけが消える。
+- 起きたこと: 期待どおりに動いた。旧キーの削除がディスクに反映されるまで少し時間がかかったが、アプリの動作に問題はなかった。
+- 判定: 問題なし（PASS）
+<!-- /user-report -->
+
+<!-- user-report:proposal -->
+### 提案-1 iOS 操作レシピに旧 NSUserDefaults キーの扱いを追記する
+- 対象: `.claude/seabat-skills/operate-ios-app/recipe.md`（「操作の注意」節。直接更新してよい区分）
+- 変更内容: 次の 3 点を追記する。(a) `xcrun simctl spawn "$UDID" defaults write` で `[` を含む値は `"'[test]legacy.pdf'"` のように単引用符で囲む（囲まないと `Could not parse` で失敗する）。(b) アプリが NSUserDefaults のキーを消したかは `defaults read` ではなく、コンテナの `Library/Preferences/dev.seabat.cmp.pdfviewer.plist` を `plutil -p` で、起動の約 10 秒後に確かめる。(c) 旧キーを前提として作るときは、アプリ終了中にコンテナの上記 plist ファイルへ直接書く方法が確実。
+- 理由: `defaults read` は cfprefsd のキャッシュのため、アプリが旧キーを消した後も古い値を返す。ディスクへの反映も数秒〜十数秒遅れる。そのため、正しく動いていても FAIL と誤判定しかねない。今回の AD-2 で実際に起きた。
+<!-- /user-report -->
+
+### レビュー（R-7 対応後）
+
+<!-- user-report:review -->
+### R-4 Android の自動バックアップの無効化が設計書にない
+- 区分: 推奨
+- 起きること: ストアへのアップロードの PR に、Android アプリの自動バックアップの無効化（AndroidManifest.xml の allowBackup を false にする変更）も入ります。設計書には書かれていないため、PR を読む人には目的が分かりません
+- 原因: androidApp/src/main/AndroidManifest.xml の変更（commit f80bfc3）を、ご指示でこのブランチに入れました
+- 直すと: PR の説明にこの変更と理由を書けば、コードを変えずに経緯が伝わります（そうすることに決まっています）
+
+### R-8 iOS の iCloud バックアップ除外が設計書にない
+- 区分: 推奨
+- 起きること: 同じ PR に、iOS で保存する PDF と一覧を iCloud バックアップの対象から外す変更（一覧の保存先を NSUserDefaults から plist ファイルに移す処理を含む）も入ります。設計書には書かれていないため、PR を読む人には目的が分かりません
+- 原因: shared-data の iOS 向けの保存処理の変更（commit be7c155）を、ご指示でこのブランチに入れました
+- 直すと: PR の説明にこの変更と理由（端末のデータを外へ送らないため）を書けば、コードを変えずに経緯が伝わります（そうすることに決まっています）
+<!-- /user-report -->
+
+### 受け入れテスト（ローカル・R-7 対応後）
+
+<!-- user-report:test -->
+なし
+<!-- /user-report -->
+
+### 受け入れテスト（ios・R-7 対応後）
+
+<!-- user-report:test -->
+なし
+<!-- /user-report -->
+
+<!-- user-report:proposal -->
+### 提案-2 iOS 操作レシピの旧キー手順の訂正（前回の提案-1 への補足）
+- 対象: `.claude/seabat-skills/operate-ios-app/recipe.md`（「操作の注意」節。直接更新してよい区分）
+- 変更内容: 前回の提案-1 (c)（コンテナの plist へ直接書く）を次に置き換える。旧キーを前提として作るときは、アプリ終了中に `xcrun simctl spawn "$UDID" defaults write dev.seabat.cmp.pdfviewer <key> ...` で書く。`pdf_count` は `-int`、`pdf_0_createdAt` と `pdf_0_size` は `-string`（数値だと読み込まれない）、`[` を含む値は `"'[test]legacy.pdf'"` のように単引用符で囲む。
+- 理由: コンテナの plist へ直接書く方法は cfprefsd のキャッシュに反映されず、アプリが旧キーを読まないため、移行の確認ができなかった（今回実際に起きた）。
 <!-- /user-report -->
