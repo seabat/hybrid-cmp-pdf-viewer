@@ -50,7 +50,7 @@ operate-android-app 等）が読む、**このプロジェクト固有の値**�
 | 単体テスト | `./gradlew allTests` | 常に |
 | ビルド | `./gradlew :androidApp:assembleDebug` | 常に（Android） |
 | ビルド | `xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug -destination 'generic/platform=iOS Simulator' build` | 常に（iOS） |
-| 追加検証 |  |  |
+| 追加検証 | `actionlint` | `.github/workflows/` を変えたとき |
 
 ## アプリのコード
 
