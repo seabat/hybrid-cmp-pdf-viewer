@@ -7,7 +7,7 @@ plugins {
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.ksp)
     alias(libs.plugins.skydoves.navgraph)
-    id("co.touchlab.skie") version "0.10.12"
+    id("co.touchlab.skie") version "0.10.16"
 }
 
 kotlin {
