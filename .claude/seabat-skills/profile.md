@@ -44,15 +44,13 @@ operate-android-app 等）が読む、**このプロジェクト固有の値**�
 
 | 用途 | コマンド | 実行条件 |
 |---|---|---|
-| 整形 | <未決定> | 常に |
+| 整形 | `./gradlew ktlintFormat` | 常に |
 | 簡易検証 | `./gradlew :androidApp:assembleDebug` | 常に |
-| lint | `./gradlew :androidApp:lintDebug` | 常に |
+| lint | `./gradlew ktlintCheck :androidApp:lintDebug` | 常に |
 | 単体テスト | `./gradlew allTests` | 常に |
 | ビルド | `./gradlew :androidApp:assembleDebug` | 常に（Android） |
 | ビルド | `xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug -destination 'generic/platform=iOS Simulator' build` | 常に（iOS） |
 | 追加検証 |  |  |
-
-- 整形は ktlint の導入後に埋める
 
 ## アプリのコード
 
