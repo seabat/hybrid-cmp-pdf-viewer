@@ -26,8 +26,9 @@
   ```
 
   ログは `** BUILD SUCCEEDED **` / `** BUILD FAILED **` の行だけを読む。
-  `build/ios/Build/Products/Debug-iphonesimulator/iosApp.app` がビルド済みで、コードに変更がなければビルドを省く
-- インストール: `xcrun simctl install "$UDID" build/ios/Build/Products/Debug-iphonesimulator/iosApp.app`
+  `build/ios/Build/Products/Debug-iphonesimulator/HypbridCMPPDFViewer.app` がビルド済みで、コードに変更がなければビルドを省く
+- インストール: `xcrun simctl install "$UDID" build/ios/Build/Products/Debug-iphonesimulator/HypbridCMPPDFViewer.app`
+  （.app の名前は `iosApp.app` ではなく `HypbridCMPPDFViewer.app`）
 
 ### 3. アプリを起動する
 
@@ -36,12 +37,25 @@
 
 ## 画面遷移マップ
 
-未記入（操作して分かったことを書き足す）
+| 画面 | 行き方 |
+|---|---|
+| トップ（PDF 一覧） | アプリ起動直後 |
+| インフォメーション | トップの右上アイコン（`tapOn: "インフォメーション"`）。戻るは左上の `戻る` |
 
 ## 機能別確認レシピ
 
-未記入（操作して分かったことを書き足す）
+### 生体認証（Face ID）
+
+1. Face ID を登録済みにする:
+   `xcrun simctl spawn "$UDID" notifyutil -s com.apple.BiometricKit.enrollmentChanged 1 && xcrun simctl spawn "$UDID" notifyutil -p com.apple.BiometricKit.enrollmentChanged`
+2. インフォメーション画面で「OS: iOS xx!」の行をタップする（行にアクセシビリティ文字列がないので座標で押す。例 `tapOn: { point: "50%,54%" }`）
+3. 顔の一致を送る: `xcrun simctl spawn "$UDID" notifyutil -p com.apple.BiometricKit_Sim.pearl.match`（不一致は `pearl.nomatch`）
+4. 期待: アプリの「認証成功」ダイアログ（本文「認証に成功しました」、ボタン `OK`）が出る
+- シミュレータ（iOS 27.2）では、アプリを入れ直しても Face ID の許可ダイアログ（`NSFaceIDUsageDescription` の文言）は出ない。文言の確認は実機で行う
 
 ## 操作の注意（このアプリで分かったこと）
 
-未記入（操作して分かったことを書き足す）
+- インフォメーション画面の本文（Compose）は `inspect_screen` にテキストが出ない。内容の確認はスクリーンショットで行う
+- OS の Face ID 画面は `take_screenshot` に写らず、`inspect_screen` にも `a11y: "Face ID"` の要素が出るときと出ないときがある。確実に確かめるには
+  `xcrun simctl spawn "$UDID" log show --last 1m --style compact --predicate 'subsystem CONTAINS "LocalAuthentication"'` の `FaceIdViewController ... viewDidAppear` で確かめる
+- `open -a Simulator` が「Simulator という名前のアプリが見つからない」で失敗することがある（Simulator.app の場所が通常と異なる環境）。操作自体は Maestro / simctl でできる

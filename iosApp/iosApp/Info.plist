@@ -22,5 +22,8 @@
 			</array>
 		</dict>
 	</array>
+	<!-- Face ID を使う理由（初回の Face ID 利用時に OS の許可ダイアログに表示される。未設定だと Face ID 端末で認証できない） -->
+	<key>NSFaceIDUsageDescription</key>
+	<string>本人確認のために Face ID を使用します。</string>
 </dict>
 </plist>
