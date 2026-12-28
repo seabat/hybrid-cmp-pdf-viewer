@@ -19,3 +19,12 @@ captures
 node_modules/
 .claude/settings.local.json
 .claude/seabat-skills/screenshots/
+
+# fastlane（リリースの自動化）: lane が metadata/release-notes/ から書き出すノートと実行時の出力
+fastlane/report.xml
+fastlane/README.md
+fastlane/metadata/android/
+# lane（ios internal）の出力先（ipa・dSYM・DerivedData）
+fastlane/build/
+# bundler で gem をリポジトリ内に入れた場合の置き場所
+vendor/bundle/
