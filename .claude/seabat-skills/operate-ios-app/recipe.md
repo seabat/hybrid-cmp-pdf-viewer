@@ -48,14 +48,19 @@
 
 1. Face ID を登録済みにする:
    `xcrun simctl spawn "$UDID" notifyutil -s com.apple.BiometricKit.enrollmentChanged 1 && xcrun simctl spawn "$UDID" notifyutil -p com.apple.BiometricKit.enrollmentChanged`
-2. インフォメーション画面で「OS: iOS xx!」の行をタップする（行にアクセシビリティ文字列がないので座標で押す。例 `tapOn: { point: "50%,54%" }`）
+2. インフォメーション画面で「バージョン」の行をタップする（行にアクセシビリティ文字列がないので座標で押す。例 `tapOn: { point: "50%,17%" }`）
 3. 顔の一致を送る: `xcrun simctl spawn "$UDID" notifyutil -p com.apple.BiometricKit_Sim.pearl.match`（不一致は `pearl.nomatch`）
 4. 期待: アプリの「認証成功」ダイアログ（本文「認証に成功しました」、ボタン `OK`）が出る
 - シミュレータ（iOS 27.2）では、アプリを入れ直しても Face ID の許可ダイアログ（`NSFaceIDUsageDescription` の文言）は出ない。文言の確認は実機で行う
 
+### プライバシーポリシー
+
+1. インフォメーション画面で「プライバシーポリシー」の行をタップする（座標で押す。例 `tapOn: { point: "50%,24%" }`）
+2. 期待: Safari に切り替わり、`seabat.notion.site` のポリシーのページが開く（読み込みに数秒かかる。直後は黒い画面）
+
 ## 操作の注意（このアプリで分かったこと）
 
-- インフォメーション画面の本文（Compose）は `inspect_screen` にテキストが出ない。内容の確認はスクリーンショットで行う
+- インフォメーション画面の本文（Compose）は `inspect_screen` にテキストが出ない。内容の確認はスクリーンショットで行う（行は上から「バージョン」「プライバシーポリシー」）
 - OS の Face ID 画面は `take_screenshot` に写らず、`inspect_screen` にも `a11y: "Face ID"` の要素が出るときと出ないときがある。確実に確かめるには
   `xcrun simctl spawn "$UDID" log show --last 1m --style compact --predicate 'subsystem CONTAINS "LocalAuthentication"'` の `FaceIdViewController ... viewDidAppear` で確かめる
 - `open -a Simulator` が「Simulator という名前のアプリが見つからない」で失敗することがある（Simulator.app の場所が通常と異なる環境）。操作自体は Maestro / simctl でできる

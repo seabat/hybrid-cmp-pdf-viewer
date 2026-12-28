@@ -140,7 +140,7 @@ DI 更新:
 ```kotlin
 // DomainModule.kt — ユースケースを追加
 val useCaseModule = module {
-    single<CreatePhrasesUseCaseContract> { CreatePhrasesUseCase(get()) }
+    single<GetAppVersionUseCaseContract> { GetAppVersionUseCase(get()) }
     single<{UseCaseName}UseCaseContract> { {UseCaseName}UseCase(get()) }  // 追記
 }
 ```
@@ -148,12 +148,12 @@ val useCaseModule = module {
 ```kotlin
 // DataModule.kt — リポジトリ・データソースを追加
 val repositoryModule = module {
-    single<PlatformRepositoryContract> { PlatformRepository(get()) }
+    single<AppInfoRepositoryContract> { AppInfoRepository(get()) }
     single<{RepositoryName}RepositoryContract> { {RepositoryName}Repository(get()) }  // 追記
 }
 
 val dataSourceModule = module {
-    single<PlatformInfoDataSourceContract> { PlatformInfoDataSource() }
+    single<AppInfoDataSourceContract> { AppInfoDataSource() }
     single<{DataSourceName}DataSourceContract> { {DataSourceName}DataSource() }  // 追記
 }
 ```
@@ -166,20 +166,20 @@ val dataSourceModule = module {
 
 | 種別 | パターン | 例 |
 |-----|---------|---|
-| ユースケース インタフェース | `{Name}UseCaseContract` | `CreatePhrasesUseCaseContract` |
-| ユースケース 実装 | `{Name}UseCase` | `CreatePhrasesUseCase` |
-| リポジトリ インタフェース | `{Name}RepositoryContract` | `PlatformRepositoryContract` |
-| リポジトリ 実装 | `{Name}Repository` | `PlatformRepository` |
-| データソース インタフェース | `{Name}DataSourceContract` | `PlatformInfoDataSourceContract` |
-| データソース 実装 | `{Name}DataSource` | `PlatformInfoDataSource` |
-| テスト用 Fake | `Fake{Name}` | `FakePlatformRepository`, `FakePlatformInfoDataSource` |
+| ユースケース インタフェース | `{Name}UseCaseContract` | `GetAppVersionUseCaseContract` |
+| ユースケース 実装 | `{Name}UseCase` | `GetAppVersionUseCase` |
+| リポジトリ インタフェース | `{Name}RepositoryContract` | `AppInfoRepositoryContract` |
+| リポジトリ 実装 | `{Name}Repository` | `AppInfoRepository` |
+| データソース インタフェース | `{Name}DataSourceContract` | `AppInfoDataSourceContract` |
+| データソース 実装 | `{Name}DataSource` | `AppInfoDataSource` |
+| テスト用 Fake | `Fake{Name}` | `FakeAppInfoRepository`, `FakeAppInfoDataSource` |
 
 ---
 
 ## 実装パターン（参照例）
 
 ### ユースケース インタフェース
-参照: `shared-domain/.../usecase/CreatePhrasesUseCaseContract.kt`
+参照: `shared-domain/.../usecase/GetAppVersionUseCaseContract.kt`
 ```kotlin
 interface {UseCaseName}UseCaseContract {
     suspend operator fun invoke(): {ReturnType}
@@ -187,7 +187,7 @@ interface {UseCaseName}UseCaseContract {
 ```
 
 ### ユースケース 実装
-参照: `shared-domain/.../usecase/CreatePhrasesUseCase.kt`
+参照: `shared-domain/.../usecase/GetAppVersionUseCase.kt`
 ```kotlin
 // リポジトリが1つの場合
 class {UseCaseName}UseCase(private val repository: {RepositoryName}RepositoryContract) :
@@ -205,7 +205,7 @@ class {UseCaseName}UseCase(
 ```
 
 ### リポジトリ インタフェース
-参照: `shared-domain/.../repository/PlatformRepositoryContract.kt`
+参照: `shared-domain/.../repository/AppInfoRepositoryContract.kt`
 ```kotlin
 interface {RepositoryName}RepositoryContract {
     fun {methodName}(): {ReturnType}
@@ -213,7 +213,7 @@ interface {RepositoryName}RepositoryContract {
 ```
 
 ### リポジトリ 実装
-参照: `shared-data/.../repository/PlatformRepository.kt`
+参照: `shared-data/.../repository/AppInfoRepository.kt`
 ```kotlin
 class {RepositoryName}Repository(private val dataSource: {DataSourceName}DataSourceContract) :
     {RepositoryName}RepositoryContract {
@@ -222,7 +222,7 @@ class {RepositoryName}Repository(private val dataSource: {DataSourceName}DataSou
 ```
 
 ### データソース（expect/actual パターン）
-参照: `shared-data/.../datasource/PlatformInfoDataSource.kt`
+参照: `shared-data/.../datasource/AppInfoDataSource.kt`
 
 commonMain（宣言）:
 ```kotlin
@@ -254,7 +254,7 @@ val dataSourceModule = module {
 ```
 
 ### ユニットテスト
-参照: `shared-domain/.../usecase/CreatePhrasesUseCaseTest.kt`
+参照: `shared-domain/.../usecase/GetAppVersionUseCaseTest.kt`
 ```kotlin
 class {UseCaseName}UseCaseTest {
     private lateinit var useCase: {UseCaseName}UseCaseContract
@@ -271,7 +271,7 @@ class {UseCaseName}UseCaseTest {
 ```
 
 ### テスト用 Fake
-参照: `shared-domain/.../repository/FakePlatformRepository.kt`
+参照: `shared-domain/.../repository/FakeAppInfoRepository.kt`
 ```kotlin
 class Fake{RepositoryName}Repository : {RepositoryName}RepositoryContract {
     override fun {methodName}(): {ReturnType} = /* ダミー値 */

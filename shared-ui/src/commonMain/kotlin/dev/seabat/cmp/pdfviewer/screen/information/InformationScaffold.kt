@@ -12,7 +12,6 @@ import dev.seabat.cmp.pdfviewer.theme.AppColors
 @Composable
 fun InformationScaffold(
     onNavigateBack: () -> Unit,
-    onShowVersionAlert: () -> Unit = {},
     onShowBioAuth: () -> Unit = {},
     onAuthSuccess: () -> Unit = {}
 ) {
@@ -24,7 +23,6 @@ fun InformationScaffold(
     ) { padding ->
         InformationContent(
             modifier = Modifier.padding(padding),
-            onVersionTapped = onShowVersionAlert,
             onShowBioAuth = onShowBioAuth,
             onAuthSuccess = onAuthSuccess
         )

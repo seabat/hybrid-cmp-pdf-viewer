@@ -2,24 +2,24 @@ package dev.seabat.cmp.pdfviewer.screen.information
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dev.seabat.cmp.pdfviewer.shareddomain.usecase.CreatePhrasesUseCaseContract
+import dev.seabat.cmp.pdfviewer.shareddomain.usecase.GetAppVersionUseCaseContract
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class InformationViewModel(
-    private val createPhrasesUseCase: CreatePhrasesUseCaseContract
+    private val getAppVersionUseCase: GetAppVersionUseCaseContract
 ) : ViewModel() {
-    private val _phrases = MutableStateFlow<List<String>>(listOf())
-    val phrases: StateFlow<List<String>> = _phrases.asStateFlow()
+    private val _versionName = MutableStateFlow("")
+    val versionName: StateFlow<String> = _versionName.asStateFlow()
 
     private val _isAuthSuccess = MutableStateFlow(false)
     val isAuthSuccess: StateFlow<Boolean> = _isAuthSuccess.asStateFlow()
 
-    fun createPhrases() {
+    fun loadVersionName() {
         viewModelScope.launch {
-            _phrases.value = createPhrasesUseCase()
+            _versionName.value = getAppVersionUseCase()
         }
     }
 
