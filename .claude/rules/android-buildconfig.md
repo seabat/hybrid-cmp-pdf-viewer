@@ -1,6 +1,6 @@
 ---
-name: android-buildconfig
-description: Android Library モジュール（shared-data 等）で BuildConfig を使うときの設定手順。build.gradle.kts の buildFeatures { buildConfig = true } と buildConfigField の書き方、namespace に対応した import パス、Android Library では defaultConfig の versionName が使えない制約。「BuildConfig を使いたい」「ビルド時の定数を追加」のときに使う。
+paths:
+  - "**/build.gradle.kts"
 ---
 
 # Android BuildConfig ルール
@@ -41,3 +41,15 @@ val value = BuildConfig.FIELD_NAME
 ```
 
 参照: `shared-data/build.gradle.kts`（namespace: `dev.seabat.cmp.pdfviewer.shareddata`）
+
+---
+
+## 判定基準
+
+**チェック対象ファイル**: `**/build.gradle.kts`、`BuildConfig` を import したファイル
+
+| ID | 区分 | チェック項目 |
+|---|---|---|
+| BC-1 | 必須 | `BuildConfig` を使うモジュールで `buildFeatures { buildConfig = true }` を設定している |
+| BC-2 | 必須 | Android Library モジュールで `defaultConfig { versionName = ... }` を使わず、`buildConfigField` で定義している |
+| BC-3 | 必須 | `BuildConfig` の import がそのモジュールの `namespace` に合っている |

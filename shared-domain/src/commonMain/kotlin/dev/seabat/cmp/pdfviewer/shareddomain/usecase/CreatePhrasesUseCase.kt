@@ -7,8 +7,9 @@ class CreatePhrasesUseCase(
     private val platformRepository: PlatformRepositoryContract,
     private val appInfoRepository: AppInfoRepositoryContract
 ) : CreatePhrasesUseCaseContract {
-    override suspend fun invoke(): List<String> = buildList {
-        add("OS: ${platformRepository.getPlatformName()}!")
-        add("Version: ${appInfoRepository.getVersionName()}")
-    }
+    override suspend fun invoke(): List<String> =
+        buildList {
+            add("OS: ${platformRepository.getPlatformName()}!")
+            add("Version: ${appInfoRepository.getVersionName()}")
+        }
 }

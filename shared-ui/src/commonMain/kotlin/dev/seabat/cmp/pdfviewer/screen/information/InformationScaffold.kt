@@ -17,7 +17,7 @@ fun InformationScaffold(
     onAuthSuccess: () -> Unit = {}
 ) {
     Scaffold(
-        containerColor = AppColors.contentContainer.toComposeColor(),  // 端末最下部のナビゲーションバーの背景
+        containerColor = AppColors.contentContainer.toComposeColor(), // 端末最下部のナビゲーションバーの背景
         topBar = {
             InformationHeader(onNavigateBack = onNavigateBack)
         }

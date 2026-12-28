@@ -1,6 +1,9 @@
 ---
-name: dialog-addition
-description: ダイアログ・アラートを追加するときのルール。commonMain の CMP AlertDialog は使わず、Android は androidMain の Jetpack Compose AlertDialog、iOS は Kotlin から Swift へコールバックを渡して SwiftUI の .alert を表示する。変更ファイルの手順とコールバックの命名規約（onXxxTapped / onShowXxxAlert / onShowAlert）。「ダイアログを出す」「アラートを表示」「確認ダイアログを追加」のときに使う。
+paths:
+  - "shared-ui/src/commonMain/**/screen/**"
+  - "shared-ui/src/androidMain/**"
+  - "shared-ui/src/iosMain/**"
+  - "iosApp/**/*.swift"
 ---
 
 # ダイアログ追加ルール
@@ -170,3 +173,16 @@ struct {ScreenName}Screen: View {
 | `onXxxTapped` | Content 内のトリガー要素のコールバック |
 | `onShowXxxAlert` | Scaffold が Content から受け取り上位へ渡すコールバック |
 | `onShowAlert` | ViewController / Swift ComposeView が受け取るコールバック |
+
+---
+
+## 判定基準
+
+**チェック対象ファイル**: `AlertDialog`・`.alert`・`onShowAlert` / `onShowXxxAlert` / `onXxxTapped` を追加・変更したファイル
+
+| ID | 区分 | チェック項目 |
+|---|---|---|
+| DL-1 | 必須 | commonMain で `AlertDialog` を使っていない |
+| DL-2 | 必須 | Android のダイアログは androidMain の Screen で、`showDialog` の state と Jetpack Compose の `AlertDialog` で表示している |
+| DL-3 | 必須 | iOS のダイアログは Kotlin から Swift へコールバックを渡し、Swift 側の `@State` と SwiftUI の `.alert` で表示している |
+| DL-4 | 推奨 | コールバック名が命名規約に従う（Content: `onXxxTapped`、Scaffold: `onShowXxxAlert`、ViewController / Swift: `onShowAlert`） |

@@ -11,7 +11,6 @@ import kotlinx.coroutines.launch
 class InformationViewModel(
     private val createPhrasesUseCase: CreatePhrasesUseCaseContract
 ) : ViewModel() {
-
     private val _phrases = MutableStateFlow<List<String>>(listOf())
     val phrases: StateFlow<List<String>> = _phrases.asStateFlow()
 
@@ -19,9 +18,9 @@ class InformationViewModel(
     val isAuthSuccess: StateFlow<Boolean> = _isAuthSuccess.asStateFlow()
 
     fun createPhrases() {
-       viewModelScope.launch {
-           _phrases.value = createPhrasesUseCase()
-       }
+        viewModelScope.launch {
+            _phrases.value = createPhrasesUseCase()
+        }
     }
 
     fun notifyAuthSuccess() {

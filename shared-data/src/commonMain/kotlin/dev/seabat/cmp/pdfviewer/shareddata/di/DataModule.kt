@@ -23,18 +23,20 @@ import dev.seabat.cmp.pdfviewer.shareddomain.repository.PlatformRepositoryContra
 import org.koin.dsl.module
 
 // inject を実行するクラスを定義する
-val repositoryModule = module {
-    single<PlatformRepositoryContract> { PlatformRepository(get()) }
-    single<AppInfoRepositoryContract> { AppInfoRepository(get()) }
-    single<PdfListRepositoryContract> { PdfListRepository(get()) }
-    single<PdfFileRepositoryContract> { PdfFileRepository(get()) }
-    single<PdfThumbnailRepositoryContract> { PdfThumbnailRepository(get()) }
-}
+val repositoryModule =
+    module {
+        single<PlatformRepositoryContract> { PlatformRepository(get()) }
+        single<AppInfoRepositoryContract> { AppInfoRepository(get()) }
+        single<PdfListRepositoryContract> { PdfListRepository(get()) }
+        single<PdfFileRepositoryContract> { PdfFileRepository(get()) }
+        single<PdfThumbnailRepositoryContract> { PdfThumbnailRepository(get()) }
+    }
 
-val dataSourceModule = module {
-    single<PlatformInfoDataSourceContract> { PlatformInfoDataSource() }
-    single<AppInfoDataSourceContract> { AppInfoDataSource() }
-    single<PdfListDataSourceContract> { PdfListDataSource() }
-    single<PdfFileDataSourceContract> { PdfFileDataSource() }
-    single<PdfThumbnailDataSourceContract> { PdfThumbnailDataSource() }
-}
+val dataSourceModule =
+    module {
+        single<PlatformInfoDataSourceContract> { PlatformInfoDataSource() }
+        single<AppInfoDataSourceContract> { AppInfoDataSource() }
+        single<PdfListDataSourceContract> { PdfListDataSource() }
+        single<PdfFileDataSourceContract> { PdfFileDataSource() }
+        single<PdfThumbnailDataSourceContract> { PdfThumbnailDataSource() }
+    }

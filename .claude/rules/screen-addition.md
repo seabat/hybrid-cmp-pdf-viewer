@@ -1,6 +1,12 @@
 ---
-name: screen-addition
-description: 新しい画面を追加・変更するときの構成ルール。方法A/B/C の選び方、commonMain / androidMain / iosMain / Swift のファイル配置と命名、NavigationApp.kt と NavigationView.swift のナビゲーション更新、skydoves NavGraph アノテーションの付与手順。「画面を追加」「Screen を作る」「新しい画面」「画面遷移を追加」のときに使う。
+paths:
+  - "shared-ui/**/screen/**"
+  - "shared-ui/**/navigation/**"
+  - "shared-ui/src/iosMain/**/viewcontroller/**"
+  - "androidApp/**/screen/**"
+  - "androidApp/**/NavigationApp.kt"
+  - "iosApp/**/Screen/**"
+  - "iosApp/**/NavigationView.swift"
 ---
 
 # 画面追加ルール
@@ -322,3 +328,21 @@ import androidx.compose.ui.tooling.preview.Preview
 | androidMain | （Screenファイルなし） | — |
 | iosMain | `viewcontroller/{screenName}/` | `{ScreenName}ScaffoldViewController` |
 | Swift | `iosApp/Screen/` | `{ScreenName}ScaffoldComposeView`（Screen struct なし） |
+
+---
+
+## 判定基準
+
+**チェック対象ファイル**: `shared-ui/**/screen/**`、`shared-ui/**/viewcontroller/**`、`shared-ui/**/navigation/**`、
+`androidApp/**/screen/**`、`androidApp/**/NavigationApp.kt`、`iosApp/**/Screen/**`、`iosApp/**/NavigationView.swift`
+
+| ID | 区分 | チェック項目 |
+|---|---|---|
+| SC-1 | 必須 | 新しい画面のファイル構成が方法A/B/C のいずれかに一致する（各方法の「作成するファイル」のとおり） |
+| SC-2 | 必須 | クラス名・置き場所が「命名・配置のルール」の表に従う |
+| SC-3 | 必須 | 画面を追加したら `NavigationApp.kt` に route を、`NavigationView.swift` に `Destination` のケースと `navigationDestination` の分岐を追加している |
+| SC-4 | 必須 | 方法C の iOS では `dismiss()` を使わず `path.removeLast()` を渡し、`.ignoresSafeArea()` と `.navigationBarHidden(true)` を `navigationDestination` 側に付けている |
+| SC-5 | 必須 | 方法A の Swift で `ignoresSafeArea` の `edges` に `.horizontal` を含めている |
+| SC-6 | 必須 | 画面に `@NavDestination(route = Screen.Xxx::class)` があり、ルートは `Screen.kt` の `sealed interface Screen` に追加されている（方法A・B は androidMain の Screen、方法C は Scaffold に付与） |
+| SC-7 | 推奨 | 遷移元に `@NavEdge` があり、プレビューに `@NavPreview(primary = true)` がある |
+| SC-8 | 必須 | `@Preview` の import が `androidx.compose.ui.tooling.preview.Preview`（`org.jetbrains.compose` の import ではない） |

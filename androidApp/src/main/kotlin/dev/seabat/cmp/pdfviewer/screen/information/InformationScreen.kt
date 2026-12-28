@@ -14,8 +14,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
+import com.github.skydoves.navgraph.annotations.NavDestination
+import com.github.skydoves.navgraph.annotations.NavPreview
+import dev.seabat.cmp.pdfviewer.navigation.Screen
+import dev.seabat.cmp.pdfviewer.resource.getString
 import dev.seabat.cmp.pdfviewer.sharedui.generated.resources.Res
 import dev.seabat.cmp.pdfviewer.sharedui.generated.resources.alert_ok
 import dev.seabat.cmp.pdfviewer.sharedui.generated.resources.auth_success_message
@@ -26,11 +31,6 @@ import dev.seabat.cmp.pdfviewer.sharedui.generated.resources.information_alert_m
 import dev.seabat.cmp.pdfviewer.sharedui.generated.resources.information_alert_title
 import dev.seabat.cmp.pdfviewer.sharedui.generated.resources.information_screen_lock_message
 import dev.seabat.cmp.pdfviewer.sharedui.generated.resources.information_screen_lock_title
-import dev.seabat.cmp.pdfviewer.resource.getString
-import androidx.compose.ui.tooling.preview.Preview
-import com.github.skydoves.navgraph.annotations.NavDestination
-import com.github.skydoves.navgraph.annotations.NavPreview
-import dev.seabat.cmp.pdfviewer.navigation.Screen
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -116,22 +116,27 @@ private fun showBiometricPrompt(
         return
     }
 
-    val biometricPrompt = BiometricPrompt(
-        activity,
-        ContextCompat.getMainExecutor(activity),
-        object : BiometricPrompt.AuthenticationCallback() {
-            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                onAuthSuccess()
+    val biometricPrompt =
+        BiometricPrompt(
+            activity,
+            ContextCompat.getMainExecutor(activity),
+            object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                    onAuthSuccess()
+                }
+
+                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {}
+
+                override fun onAuthenticationFailed() {}
             }
-            override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {}
-            override fun onAuthenticationFailed() {}
-        }
-    )
+        )
     // DEVICE_CREDENTIAL を含む場合は setNegativeButtonText 不可
-    val promptInfo = BiometricPrompt.PromptInfo.Builder()
-        .setTitle(getString(Res.string.bio_auth_title))
-        .setSubtitle(getString(Res.string.bio_auth_subtitle))
-        .setAllowedAuthenticators(authenticators)
-        .build()
+    val promptInfo =
+        BiometricPrompt.PromptInfo
+            .Builder()
+            .setTitle(getString(Res.string.bio_auth_title))
+            .setSubtitle(getString(Res.string.bio_auth_subtitle))
+            .setAllowedAuthenticators(authenticators)
+            .build()
     biometricPrompt.authenticate(promptInfo)
 }

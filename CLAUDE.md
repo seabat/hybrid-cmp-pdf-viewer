@@ -38,7 +38,7 @@ hybrid-cmp-pdf-viewer/
 │       ├── commonMain/kotlin/.../pdfviewer/
 │       │   ├── screen/{top,information,viewer}/
 │       │   ├── navigation/  theme/  di/
-│       │   └── App.kt, Platform.kt
+│       │   └── Platform.kt
 │       ├── androidMain/.../screen/viewer/, resource/
 │       └── iosMain/.../viewcontroller/{top,information,viewer}/, screen/viewer/
 ├── shared-domain/                  # ドメイン層 (namespace: ...shareddomain)
@@ -57,12 +57,15 @@ hybrid-cmp-pdf-viewer/
 
 ## Rules
 
-実装ルールは `.claude/skills/` 配下の Skill として管理している（コンテキスト節約のため、必要な
-ときだけ読み込まれる）。以下の作業を行う場合は、**着手前に必ず対応する Skill を呼び出す**。
+実装ルールは `.claude/rules/` 配下に置いている。各ルールは frontmatter の `paths:` で対象ファイルを限定しており、
+該当ファイルを読み書きしたときだけ読み込まれる（コンテキスト節約のため）。ファイルに触れる前の設計・調査の段階でも
+ルールが必要になるため、以下の作業を行う場合は、**着手前に必ず対応するルールを Read する**。
 
-| 作業内容 | Skill |
+各ルール末尾の「## 判定基準」節は、seabat-skills の `check-project-rule-compliance` がレビューで差分を判定するのに使う。
+
+| 作業内容 | ルール |
 |---|---|
-| 画面の追加・変更（方法A/B/C、ナビゲーション更新、NavGraph アノテーション） | `/screen-addition` |
-| ユースケース / リポジトリ / データソースの追加（Koin 登録を含む） | `/usecase-addition` |
-| ダイアログ・アラートの追加 | `/dialog-addition` |
-| Android Library モジュールでの BuildConfig 利用 | `/android-buildconfig` |
+| 画面の追加・変更（方法A/B/C、ナビゲーション更新、NavGraph アノテーション） | `.claude/rules/screen-addition.md` |
+| ユースケース / リポジトリ / データソースの追加（Koin 登録を含む） | `.claude/rules/usecase-addition.md` |
+| ダイアログ・アラートの追加 | `.claude/rules/dialog-addition.md` |
+| Android Library モジュールでの BuildConfig 利用 | `.claude/rules/android-buildconfig.md` |
