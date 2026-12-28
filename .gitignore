@@ -28,3 +28,6 @@ fastlane/metadata/android/
 fastlane/build/
 # bundler で gem をリポジトリ内に入れた場合の置き場所
 vendor/bundle/
+
+# Android Studio の「Generate Signed App Bundle」の出力先（署名済みの AAB を commit しない）
+androidApp/release/
