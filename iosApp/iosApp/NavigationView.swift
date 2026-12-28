@@ -7,6 +7,7 @@ import SwiftUI
 enum Destination: Hashable {
     case viewer(fileName: String)
     case information
+    case ossLicenses
 }
 
 // MARK: - ナビゲーションビュー
@@ -33,6 +34,10 @@ struct NavigationView: View {
                             .navigationBarHidden(true)
                     case .information:
                         InformationScreen()
+                    case .ossLicenses:
+                        OssLicensesScaffoldComposeView(onNavigateBack: { path.removeLast() })
+                            .ignoresSafeArea()
+                            .navigationBarHidden(true)
                     }
                 }
         }
