@@ -33,7 +33,7 @@ struct NavigationView: View {
                             .ignoresSafeArea()
                             .navigationBarHidden(true)
                     case .information:
-                        InformationScreen()
+                        InformationScreen(path: $path)
                     case .ossLicenses:
                         OssLicensesScaffoldComposeView(onNavigateBack: { path.removeLast() })
                             .ignoresSafeArea()

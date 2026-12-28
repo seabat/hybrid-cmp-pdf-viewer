@@ -7,12 +7,14 @@ private struct InformationScaffoldComposeView: UIViewControllerRepresentable {
     var onNavigateBack: () -> Void
     var onShowBioAuth: () -> Void
     var onAuthSuccess: () -> Void
+    var onNavigateToOssLicenses: () -> Void
 
     func makeUIViewController(context: Context) -> UIViewController {
         InformationScaffoldViewControllerKt.InformationScaffoldViewController(
             onNavigateBack: { onNavigateBack() },
             onShowBioAuth: { onShowBioAuth() },
-            onAuthSuccess: { onAuthSuccess() }
+            onAuthSuccess: { onAuthSuccess() },
+            onNavigateToOssLicenses: { onNavigateToOssLicenses() }
         )
     }
 
@@ -22,6 +24,7 @@ private struct InformationScaffoldComposeView: UIViewControllerRepresentable {
 /// インフォメーションページ
 /// View プロトコルを実装した SwiftUI コンポーネント
 struct InformationScreen: View {
+    @Binding var path: [Destination]
     @Environment(\.dismiss) private var dismiss
     @State private var showBioAuth = false
     @State private var showScreenLockAlert = false
@@ -31,7 +34,8 @@ struct InformationScreen: View {
         InformationScaffoldComposeView(
             onNavigateBack: { dismiss() },
             onShowBioAuth: { showBioAuth = true },
-            onAuthSuccess: { showAuthSuccessDialog = true }
+            onAuthSuccess: { showAuthSuccessDialog = true },
+            onNavigateToOssLicenses: { path.append(.ossLicenses) }
         )
         .ignoresSafeArea()
         .navigationBarHidden(true)

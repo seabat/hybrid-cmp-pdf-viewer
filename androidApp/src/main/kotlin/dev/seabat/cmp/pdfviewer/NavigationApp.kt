@@ -57,6 +57,9 @@ fun NavigationApp(
                 InformationScreen(
                     onNavigateBack = {
                         navController.popBackStack()
+                    },
+                    onNavigateToOssLicenses = {
+                        navController.navigate("ossLicenses")
                     }
                 )
             }

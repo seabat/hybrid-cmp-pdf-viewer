@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.seabat.cmp.pdfviewer.di.initComposePreviewKoin
 import dev.seabat.cmp.pdfviewer.sharedui.generated.resources.Res
+import dev.seabat.cmp.pdfviewer.sharedui.generated.resources.information_oss_licenses
 import dev.seabat.cmp.pdfviewer.sharedui.generated.resources.information_privacy_policy
 import dev.seabat.cmp.pdfviewer.sharedui.generated.resources.information_version
 import dev.seabat.cmp.pdfviewer.theme.AppColors
@@ -40,7 +41,8 @@ private const val PRIVACY_POLICY_URL = "https://seabat.notion.site/PDF-44413cfcd
 fun InformationContent(
     modifier: Modifier = Modifier,
     onShowBioAuth: () -> Unit = {},
-    onAuthSuccess: () -> Unit = {}
+    onAuthSuccess: () -> Unit = {},
+    onNavigateToOssLicenses: () -> Unit = {}
 ) {
     val viewModel: InformationViewModel = koinViewModel()
     val versionName by viewModel.versionName.collectAsStateWithLifecycle()
@@ -73,6 +75,16 @@ fun InformationContent(
         InformationRow(
             label = stringResource(Res.string.information_privacy_policy),
             onClick = { uriHandler.openUri(PRIVACY_POLICY_URL) }
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null
+            )
+        }
+        HorizontalDivider()
+        InformationRow(
+            label = stringResource(Res.string.information_oss_licenses),
+            onClick = onNavigateToOssLicenses
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,

@@ -18,6 +18,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import com.github.skydoves.navgraph.annotations.NavDestination
+import com.github.skydoves.navgraph.annotations.NavEdge
 import com.github.skydoves.navgraph.annotations.NavPreview
 import dev.seabat.cmp.pdfviewer.navigation.Screen
 import dev.seabat.cmp.pdfviewer.resource.getString
@@ -33,9 +34,10 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @NavDestination(route = Screen.Information::class)
+@NavEdge(to = Screen.OssLicenses::class, label = "toOssLicenses")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun InformationScreen(onNavigateBack: () -> Unit) {
+fun InformationScreen(onNavigateBack: () -> Unit, onNavigateToOssLicenses: () -> Unit) {
     val viewModel: InformationViewModel = koinViewModel()
     var showScreenLockAlert by remember { mutableStateOf(false) }
     var showAuthSuccessDialog by remember { mutableStateOf(false) }
@@ -76,7 +78,8 @@ fun InformationScreen(onNavigateBack: () -> Unit) {
                 onAuthSuccess = { viewModel.notifyAuthSuccess() }
             )
         },
-        onAuthSuccess = { showAuthSuccessDialog = true }
+        onAuthSuccess = { showAuthSuccessDialog = true },
+        onNavigateToOssLicenses = onNavigateToOssLicenses
     )
 }
 
@@ -84,7 +87,7 @@ fun InformationScreen(onNavigateBack: () -> Unit) {
 @Preview
 @Composable
 fun InformationScreenPreview() {
-    InformationScreen(onNavigateBack = {})
+    InformationScreen(onNavigateBack = {}, onNavigateToOssLicenses = {})
 }
 
 private fun showBiometricPrompt(
