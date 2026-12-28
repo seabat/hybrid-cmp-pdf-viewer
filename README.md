@@ -40,22 +40,71 @@ Android のナビゲーションには Jetpack Navigation Compose を使用し�
 
 ルート定義は `shared-ui/src/commonMain/.../navigation/Screen.kt` に配置している。
 
-### Android アプリのビルドと実行
+### AI 支援開発
 
-Android アプリの開発版をビルド・実行するには、IDE ツールバーの実行ウィジェットから実行構成を使用するか、ターミナルから直接ビルドする。
+本プロジェクトは、[Claude Code](https://claude.ai/code) のプラグイン **[seabat-skills](https://github.com/seabat/seabat-skills)** を使って開発している。
+機能の開発を seabat-skills のエージェントとスキルに任せられる（レビュー時のルール検査も seabat-skills のスキルが行う）。
 
-- macOS / Linux
+| ユースケース | 何をするか | コマンドの例 |
+|---|---|---|
+| 機能の開発（新規・改善） | 要件を渡すと、設計・実装・レビュー・テストをエージェントが進める。人は設計と結果を承認する | `/seabat-skills:feature-workflow PDF 一覧を名前順に並べ替える`（小さな修正は `--quick`） |
+
+プロジェクト固有の設定（コマンド・ブランチ・端末など）は [`.claude/seabat-skills/profile.md`](.claude/seabat-skills/profile.md)、
+実装ルールは [`.claude/rules/`](.claude/rules/) にある。
+
+### ブランチ戦略
+
+[Git Flow](https://nvie.com/posts/a-successful-git-branching-model/) に従う。
+開発ブランチは `develop`、feature ブランチは `feature/xxx` として `develop` から作り、`develop` へ PR を出す。
+
+### セットアップ
+
+#### 必要な環境
+
+- JDK 17 以上（ターミナルで `./gradlew` を実行する場合）
+  - ビルドに使う JDK 21 は Gradle が自動で取得する（`gradle/gradle-daemon-jvm.properties`）
+  - Android Studio からのビルドだけなら用意は不要
+- Android Studio または IntelliJ IDEA
+- Xcode（iOS ビルドの場合）
+
+#### seabat-skills プラグインの導入
+
+AI 支援開発に [seabat-skills](https://github.com/seabat/seabat-skills) を使う。
+開発するマシンごとに、seabat-skills の README の「[インストール](https://github.com/seabat/seabat-skills#インストール)」に従って導入する。
+
+#### ビルドと実行
+
+- Android: IDE ツールバーの実行ウィジェットから実行構成を使用するか、ターミナルから直接ビルドする。
+  - macOS / Linux
+    ```shell
+    ./gradlew :androidApp:assembleDebug
+    ```
+  - Windows
+    ```shell
+    .\gradlew.bat :androidApp:assembleDebug
+    ```
+- iOS: IDE ツールバーの実行ウィジェットから実行構成を使用するか、[/iosApp](./iosApp) ディレクトリを Xcode で開いて実行する。
+
+#### テスト
+
+テストは `shared-domain` / `shared-data` / `shared-ui` の `commonTest` にある。
+
+```shell
+./gradlew allTests
+```
+
+#### コードスタイル (ktlint)
+
+- チェック:
   ```shell
-  ./gradlew :composeApp:assembleDebug
+  ./gradlew ktlintCheck
   ```
-- Windows
+- フォーマット:
   ```shell
-  .\gradlew.bat :composeApp:assembleDebug
+  ./gradlew ktlintFormat
   ```
 
-### iOS アプリのビルドと実行
-
-iOS アプリの開発版をビルド・実行するには、IDE ツールバーの実行ウィジェットから実行構成を使用するか、[/iosApp](./iosApp) ディレクトリを Xcode で開いて実行する。
+無効にしているルールと対象外のファイルは [`.editorconfig`](.editorconfig) にある。
 
 ---
 
