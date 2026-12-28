@@ -23,7 +23,7 @@ operate-android-app 等）が読む、**このプロジェクト固有の値**�
 
 | 項目 | 値 |
 |---|---|
-| 開発ブランチ | `main` |
+| 開発ブランチ | `develop` |
 | feature ブランチのプレフィックス | `feature/` |
 
 - ブランチの作成は「役割とスキル」節の「ブランチ作成」行のスキルが行う（行がなければ `seabat-skills:create-feature-branch`）
@@ -44,7 +44,7 @@ operate-android-app 等）が読む、**このプロジェクト固有の値**�
 
 | 用途 | コマンド | 実行条件 |
 |---|---|---|
-| 整形 |  | 常に |
+| 整形 | <未決定> | 常に |
 | 簡易検証 | `./gradlew :androidApp:assembleDebug` | 常に |
 | lint | `./gradlew :androidApp:lintDebug` | 常に |
 | 単体テスト | `./gradlew allTests` | 常に |
@@ -133,13 +133,13 @@ operate-android-app 等）が読む、**このプロジェクト固有の値**�
 
 | README | 管轄するセクション | 情報源 |
 |---|---|---|
-| `README.md` |  |  |
+| `README.md` | <未決定> | <未決定> |
 
 ## README 更新のきっかけ
 
 | 項目 | 値 |
 |---|---|
-| パス |  |
+| パス | <未決定> |
 
 - `seabat-skills:feature-workflow` は、反映する提案がなく、差分がどれにも当たらなければ、工程 9 で README を更新しない
   （README に関係しない開発で、README と情報源を読み比べるだけの実行を省くため）
@@ -149,7 +149,7 @@ operate-android-app 等）が読む、**このプロジェクト固有の値**�
 
 | 役割 | スキル | 備考 |
 |---|---|---|
-| ブランチ作成 |  | `develop` がないため `seabat-skills:create-feature-branch` は使えない。自前のスキルを使う場合は、`seabat-skills:feature-workflow` の「ブランチ作成スキルとの約束事」（`estimate <要件>` / `create <ブランチ名>`）を満たすこと |
+| ブランチ作成 | `seabat-skills:create-feature-branch` | 自前のスキルを使う場合は、`seabat-skills:feature-workflow` の「ブランチ作成スキルとの約束事」（`estimate <要件>` / `create <ブランチ名>`）を満たすこと |
 | ルール検査 | `seabat-skills:check-project-rule-compliance` | `--base <起点ブランチ>` を渡せる |
 | リグレッション |  |  |
 | README 更新 | `seabat-skills:update-readme` | 実行条件のパスは「README 更新のきっかけ」節に書く。`seabat-skills:doc-updater` が /feature-workflow の工程 9 で `--no-confirm` を付けて呼ぶ |
