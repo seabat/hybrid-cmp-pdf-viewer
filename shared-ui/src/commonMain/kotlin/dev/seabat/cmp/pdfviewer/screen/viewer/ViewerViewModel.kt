@@ -8,6 +8,15 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+/** PDF を開けなかった理由 */
+enum class PdfLoadError {
+    /** ファイルがない、または壊れている */
+    UNREADABLE,
+
+    /** 開くのにパスワードが必要 */
+    PASSWORD_REQUIRED
+}
+
 sealed interface ViewerUiState {
     data object Loading : ViewerUiState
 
@@ -15,7 +24,9 @@ sealed interface ViewerUiState {
         val filePath: String
     ) : ViewerUiState
 
-    data object Error : ViewerUiState
+    data class Error(
+        val reason: PdfLoadError
+    ) : ViewerUiState
 }
 
 class ViewerViewModel(
@@ -32,11 +43,16 @@ class ViewerViewModel(
                     if (pdfFile != null && pdfFile.filePath.isNotEmpty()) {
                         ViewerUiState.Success(pdfFile.filePath)
                     } else {
-                        ViewerUiState.Error
+                        ViewerUiState.Error(PdfLoadError.UNREADABLE)
                     }
             } catch (_: Exception) {
-                _uiState.value = ViewerUiState.Error
+                _uiState.value = ViewerUiState.Error(PdfLoadError.UNREADABLE)
             }
         }
+    }
+
+    /** PDF の表示に失敗したことを受け取り、理由を画面に出す */
+    fun onPdfLoadError(reason: PdfLoadError) {
+        _uiState.value = ViewerUiState.Error(reason)
     }
 }
