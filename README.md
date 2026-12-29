@@ -1,6 +1,31 @@
 # ネイティブ、CMP ハイブリッド PDF Viewer
 
-既存の Android / iOS ネイティブアプリに Compose Multiplatform を段階的に導入し、UI を共通化していく手法を検証するサンプルプロジェクト。サンプル機能として PDF ビューアーを実装している。
+### 概要
+
+「シンプルPDFビューア」は、端末から選んだ PDF や、他のアプリから共有された PDF を一覧にまとめて読める、Android / iOS 向けのアプリ。
+
+画面の UI は Compose Multiplatform で共通化し、画面遷移と PDF の描画は各 OS のネイティブの仕組みを使っている（画面遷移は、Android が Jetpack Navigation Compose、iOS が SwiftUI の NavigationStack）。どこまで共通化するかは、画面ごとに 3 つの方法を使い分けている（「[UI 構成](#ui-構成)」を参照）。
+
+このプロジェクトは、既存の Android / iOS ネイティブアプリに、ネイティブ UI を残したまま Compose Multiplatform を適用する方法のヒントになる。
+
+### スクリーンショット
+
+iOS の画面。
+
+<div align="center">
+  <img src="docs/store-listing/ios/iphone_1_list.png" height="380" alt="iOS の PDF 一覧画面">
+  <img src="docs/store-listing/ios/iphone_2_viewer.png" height="380" alt="iOS の PDF 閲覧画面">
+  <img src="docs/store-listing/ios/iphone_3_sort.png" height="380" alt="iOS の並び替え画面">
+</div>
+
+### ダウンロード
+
+このアプリは以下のストアからダウンロードできる。
+
+<div align="center">
+  <a href="https://play.google.com/store/apps/details?id=dev.seabat.cmp.pdfviewer"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/ja_badge_web_generic.png" alt="Google Play で手に入れよう" height="52" align="middle"></a>
+  <a href="https://apps.apple.com/jp/app/id6853034862"><img src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/ja-jp?size=250x83&releaseDate=1276560000" alt="App Store からダウンロード" height="40" align="middle"></a>
+</div>
 
 ### モジュール構成
 
