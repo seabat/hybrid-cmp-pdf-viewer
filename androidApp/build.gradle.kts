@@ -14,7 +14,7 @@ android {
         applicationId = "dev.seabat.cmp.pdfviewer"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 3
+        versionCode = 4
         versionName = "0.2.0"
     }
     packaging {
