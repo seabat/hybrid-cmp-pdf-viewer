@@ -133,7 +133,7 @@ operate-android-app 等）が読む、**このプロジェクト固有の値**�
 |---|---|---|
 | `README.md` | 「ナビゲーション」「AI 支援開発」「ブランチ戦略」「セットアップ」 | `.claude/rules/screen-addition.md` の「アノテーション一覧」・`shared-ui/src/commonMain/kotlin/dev/seabat/cmp/pdfviewer/navigation/Screen.kt`（ナビゲーション）、`.claude/seabat-skills/profile.md`・seabat-skills のスキル（AI 支援開発のコマンドの例）、`profile.md` の「ブランチ」節（ブランチ戦略）、`gradle/gradle-daemon-jvm.properties`（JDK の版）・`profile.md` の「コマンド」節（ビルド・テスト・整形・lint）・`.editorconfig`（セットアップ） |
 
-- 管轄外（手動管理。変更しない）: 「モジュール構成」「UI 構成」「既知の問題とワークアラウンド」
+- 管轄外（手動管理。変更しない）: 「概要」「スクリーンショット」「ダウンロード」「モジュール構成」「UI 構成」「既知の問題とワークアラウンド」
 - 見出しのレベルは既存の書き方（`#` の下に `###`、その下に `####`）を踏襲する
 - 「AI 支援開発」はユースケースごとに「何をするか（1文）・コマンドの例」だけを表で書き、スキル・エージェントの説明は書かない
 
