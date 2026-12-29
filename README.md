@@ -23,12 +23,8 @@ iOS の画面。
 このアプリは以下のストアからダウンロードできる。
 
 <div align="center">
-  <a href="https://play.google.com/store/apps/details?id=dev.seabat.cmp.pdfviewer">
-    <img src="https://play.google.com/intl/en_us/badges/static/images/badges/ja_badge_web_generic.png" alt="Google Play で手に入れよう" height="60">
-  </a>
-  <a href="https://apps.apple.com/jp/app/id6853034862">
-    <img src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/ja-jp?size=250x83&releaseDate=1276560000" alt="App Store からダウンロード" height="46">
-  </a>
+  <a href="https://play.google.com/store/apps/details?id=dev.seabat.cmp.pdfviewer"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/ja_badge_web_generic.png" alt="Google Play で手に入れよう" height="52" align="middle"></a>
+  <a href="https://apps.apple.com/jp/app/id6853034862"><img src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/ja-jp?size=250x83&releaseDate=1276560000" alt="App Store からダウンロード" height="40" align="middle"></a>
 </div>
 
 ### モジュール構成
