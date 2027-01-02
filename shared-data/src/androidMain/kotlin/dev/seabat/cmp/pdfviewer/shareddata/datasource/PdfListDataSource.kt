@@ -6,9 +6,10 @@ import dev.seabat.cmp.pdfviewer.shareddomain.entity.PdfFile
 import org.koin.core.context.GlobalContext
 
 actual class PdfListDataSource actual constructor() : PdfListDataSourceContract {
-
     private val prefs: SharedPreferences by lazy {
-        GlobalContext.get().get<Context>()
+        GlobalContext
+            .get()
+            .get<Context>()
             .getSharedPreferences("pdf_list_prefs", Context.MODE_PRIVATE)
     }
 

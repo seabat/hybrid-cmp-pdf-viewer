@@ -20,15 +20,15 @@ fun notifyInformationAuthSuccess() {
  * Kotlin Composable の InformationScaffold を ComposeUIViewController でラップして公開する
  *
  * @param onNavigateBack 戻るボタンをタップしたときに呼ばれるコールバック
- * @param onShowAlert Version 行タップ時に Swift 側のダイアログを表示するコールバック
- * @param onShowBioAuth 生体認証ボタンタップ時に Swift 側の認証プロンプトを表示するコールバック
+ * @param onShowBioAuth バージョンの行をタップしたときに Swift 側の認証プロンプトを表示するコールバック
  * @param onAuthSuccess 生体認証成功時に Swift 側でダイアログを表示するコールバック
+ * @param onNavigateToOssLicenses オープンソースライセンスの行をタップしたときに呼ばれるコールバック
  */
 fun InformationScaffoldViewController(
     onNavigateBack: () -> Unit,
-    onShowAlert: () -> Unit,
     onShowBioAuth: () -> Unit,
-    onAuthSuccess: () -> Unit = {}
+    onAuthSuccess: () -> Unit = {},
+    onNavigateToOssLicenses: () -> Unit = {}
 ) = ComposeUIViewController {
     val viewModel: InformationViewModel = koinViewModel()
 
@@ -40,8 +40,8 @@ fun InformationScaffoldViewController(
 
     InformationScaffold(
         onNavigateBack = onNavigateBack,
-        onShowVersionAlert = onShowAlert,
         onShowBioAuth = onShowBioAuth,
-        onAuthSuccess = onAuthSuccess
+        onAuthSuccess = onAuthSuccess,
+        onNavigateToOssLicenses = onNavigateToOssLicenses
     )
 }

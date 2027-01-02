@@ -38,20 +38,16 @@ import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.seabat.cmp.pdfviewer.shareddomain.entity.PdfFile
 import dev.seabat.cmp.pdfviewer.theme.AppColors
-import dev.seabat.cmp.pdfviewer.sharedui.generated.resources.Res
-import dev.seabat.cmp.pdfviewer.sharedui.generated.resources.top_created_at
-import dev.seabat.cmp.pdfviewer.sharedui.generated.resources.top_size
-import androidx.compose.ui.tooling.preview.Preview
-import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
@@ -156,20 +152,21 @@ fun TopContentWidePreview() {
     )
 }
 
-private fun previewPdfList(): List<PdfFile> = listOf(
-    PdfFile(
-        fileName = "sample1.pdf",
-        displayName = "サンプル1",
-        createdAt = "2026-08-01 10:00",
-        size = "1.2MB"
-    ),
-    PdfFile(
-        fileName = "sample2.pdf",
-        displayName = "サンプル2",
-        createdAt = "2026-08-10 15:30",
-        size = "3.4MB"
+private fun previewPdfList(): List<PdfFile> =
+    listOf(
+        PdfFile(
+            fileName = "sample1.pdf",
+            displayName = "サンプル1",
+            createdAt = "2026-08-01 10:00",
+            size = "1.2MB"
+        ),
+        PdfFile(
+            fileName = "sample2.pdf",
+            displayName = "サンプル2",
+            createdAt = "2026-08-10 15:30",
+            size = "3.4MB"
+        )
     )
-)
 
 /** 並び替え設定用のボトムシート。項目（日付/ファイル名）と向き（昇順/降順）を選択するとすぐに適用される */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -222,9 +219,10 @@ private fun SortBottomSheet(
 @Composable
 private fun SortOptionRow(label: String, selected: Boolean, onClick: () -> Unit) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .selectable(selected = selected, onClick = onClick),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .selectable(selected = selected, onClick = onClick),
         verticalAlignment = Alignment.CenterVertically
     ) {
         RadioButton(selected = selected, onClick = onClick)
@@ -271,11 +269,12 @@ private fun PdfFileItem(
             // これによりカードの背後から赤が覗くのを防ぐ（Preview の初回描画で露出する問題の対策）
             val isSwiping = dismissState.dismissDirection == SwipeToDismissBoxValue.EndToStart
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clip(CardDefaults.shape)
-                    .background(if (isSwiping) Color.Red else Color.Transparent)
-                    .padding(horizontal = 20.dp),
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .clip(CardDefaults.shape)
+                        .background(if (isSwiping) Color.Red else Color.Transparent)
+                        .padding(horizontal = 20.dp),
                 contentAlignment = Alignment.CenterEnd
             ) {
                 if (isSwiping) {
@@ -290,9 +289,10 @@ private fun PdfFileItem(
     ) {
         Card(
             colors = CardDefaults.cardColors(containerColor = Color.White),
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(onClick = onClick)
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onClick)
         ) {
             Row(
                 modifier = Modifier.padding(16.dp),
@@ -324,10 +324,11 @@ private fun PdfFileItem(
 @Composable
 private fun PdfThumbnail(thumbnail: ImageBitmap?) {
     Box(
-        modifier = Modifier
-            .size(width = THUMBNAIL_WIDTH, height = THUMBNAIL_HEIGHT)
-            .background(Color.White)
-            .border(width = 1.dp, color = Color.LightGray),
+        modifier =
+            Modifier
+                .size(width = THUMBNAIL_WIDTH, height = THUMBNAIL_HEIGHT)
+                .background(Color.White)
+                .border(width = 1.dp, color = Color.LightGray),
         contentAlignment = Alignment.Center
     ) {
         if (thumbnail != null) {
@@ -352,18 +353,20 @@ private val GRID_BREAKPOINT = 600.dp
 fun PdfFileItemPreview() {
     // 一覧と同じグレー背景の上に配置し、白いカードの境界が分かるようにする
     Box(
-        modifier = Modifier
-            .background(AppColors.contentContainer.toComposeColor())
-            .padding(16.dp)
+        modifier =
+            Modifier
+                .background(AppColors.contentContainer.toComposeColor())
+                .padding(16.dp)
     ) {
         PdfFileItem(
             thumbnail = null,
-            file = PdfFile(
-                fileName = "sample1.pdf",
-                displayName = "サンプル1",
-                createdAt = "2026-08-01 10:00",
-                size = "1.2MB"
-            ),
+            file =
+                PdfFile(
+                    fileName = "sample1.pdf",
+                    displayName = "サンプル1",
+                    createdAt = "2026-08-01 10:00",
+                    size = "1.2MB"
+                ),
             onClick = {},
             onDelete = {}
         )

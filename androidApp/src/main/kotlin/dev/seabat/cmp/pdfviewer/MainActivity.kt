@@ -14,7 +14,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.fragment.app.FragmentActivity
 
 class MainActivity : FragmentActivity() {
-
     /** 他アプリから「開く」「共有」で渡された PDF の Uri 文字列。Compose 側で処理したらクリアされる */
     private var incomingPdfUri by mutableStateOf<String?>(null)
 
@@ -47,11 +46,12 @@ class MainActivity : FragmentActivity() {
      * 内部ストレージへコピーする（コピーは TopViewModel 経由で行われる）
      */
     private fun handleIncomingIntent(intent: Intent) {
-        val uri = when (intent.action) {
-            Intent.ACTION_VIEW -> intent.data
-            Intent.ACTION_SEND -> intent.extraStreamUri()
-            else -> null
-        } ?: return
+        val uri =
+            when (intent.action) {
+                Intent.ACTION_VIEW -> intent.data
+                Intent.ACTION_SEND -> intent.extraStreamUri()
+                else -> null
+            } ?: return
         incomingPdfUri = uri.toString()
     }
 

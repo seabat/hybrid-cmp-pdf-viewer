@@ -12,21 +12,21 @@ import dev.seabat.cmp.pdfviewer.theme.AppColors
 @Composable
 fun InformationScaffold(
     onNavigateBack: () -> Unit,
-    onShowVersionAlert: () -> Unit = {},
     onShowBioAuth: () -> Unit = {},
-    onAuthSuccess: () -> Unit = {}
+    onAuthSuccess: () -> Unit = {},
+    onNavigateToOssLicenses: () -> Unit = {}
 ) {
     Scaffold(
-        containerColor = AppColors.contentContainer.toComposeColor(),  // 端末最下部のナビゲーションバーの背景
+        containerColor = AppColors.contentContainer.toComposeColor(), // 端末最下部のナビゲーションバーの背景
         topBar = {
             InformationHeader(onNavigateBack = onNavigateBack)
         }
     ) { padding ->
         InformationContent(
             modifier = Modifier.padding(padding),
-            onVersionTapped = onShowVersionAlert,
             onShowBioAuth = onShowBioAuth,
-            onAuthSuccess = onAuthSuccess
+            onAuthSuccess = onAuthSuccess,
+            onNavigateToOssLicenses = onNavigateToOssLicenses
         )
     }
 }

@@ -10,7 +10,6 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 
 actual class PdfThumbnailDataSource actual constructor() : PdfThumbnailDataSourceContract {
-
     override suspend fun renderFirstPage(filePath: String, widthPx: Int): ByteArray? =
         withContext(Dispatchers.IO) {
             val file = File(filePath)
@@ -28,10 +27,11 @@ actual class PdfThumbnailDataSource actual constructor() : PdfThumbnailDataSourc
                             // PDF の余白は透明で描画されるため、白で塗りつぶしてから描画する
                             bitmap.eraseColor(Color.WHITE)
                             page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-                            val png = ByteArrayOutputStream().use { stream ->
-                                bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
-                                stream.toByteArray()
-                            }
+                            val png =
+                                ByteArrayOutputStream().use { stream ->
+                                    bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
+                                    stream.toByteArray()
+                                }
                             bitmap.recycle()
                             png
                         }

@@ -1,6 +1,31 @@
 # ネイティブ、CMP ハイブリッド PDF Viewer
 
-既存の Android / iOS ネイティブアプリに Compose Multiplatform を段階的に導入し、UI を共通化していく手法を検証するサンプルプロジェクト。サンプル機能として PDF ビューアーを実装している。
+### 概要
+
+「シンプルPDFビューア」は、端末から選んだ PDF や、他のアプリから共有された PDF を一覧にまとめて読める、Android / iOS 向けのアプリ。
+
+画面の UI は Compose Multiplatform で共通化し、画面遷移と PDF の描画は各 OS のネイティブの仕組みを使っている（画面遷移は、Android が Jetpack Navigation Compose、iOS が SwiftUI の NavigationStack）。どこまで共通化するかは、画面ごとに 3 つの方法を使い分けている（「[UI 構成](#ui-構成)」を参照）。
+
+このプロジェクトは、既存の Android / iOS ネイティブアプリに、ネイティブ UI を残したまま Compose Multiplatform を適用する方法のヒントになる。
+
+### スクリーンショット
+
+iOS の画面。
+
+<div align="center">
+  <img src="docs/store-listing/ios/iphone_1_list.png" height="380" alt="iOS の PDF 一覧画面">
+  <img src="docs/store-listing/ios/iphone_2_viewer.png" height="380" alt="iOS の PDF 閲覧画面">
+  <img src="docs/store-listing/ios/iphone_3_sort.png" height="380" alt="iOS の並び替え画面">
+</div>
+
+### ダウンロード
+
+このアプリは以下のストアからダウンロードできる。
+
+<div align="center">
+  <a href="https://play.google.com/store/apps/details?id=dev.seabat.cmp.pdfviewer"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/ja_badge_web_generic.png" alt="Google Play で手に入れよう" height="52" align="middle"></a>
+  <a href="https://apps.apple.com/jp/app/id6853034862"><img src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/ja-jp?size=250x83&releaseDate=1276560000" alt="App Store からダウンロード" height="40" align="middle"></a>
+</div>
 
 ### モジュール構成
 
@@ -40,22 +65,71 @@ Android のナビゲーションには Jetpack Navigation Compose を使用し�
 
 ルート定義は `shared-ui/src/commonMain/.../navigation/Screen.kt` に配置している。
 
-### Android アプリのビルドと実行
+### AI 支援開発
 
-Android アプリの開発版をビルド・実行するには、IDE ツールバーの実行ウィジェットから実行構成を使用するか、ターミナルから直接ビルドする。
+本プロジェクトは、[Claude Code](https://claude.ai/code) のプラグイン **[seabat-skills](https://github.com/seabat/seabat-skills)** を使って開発している。
+機能の開発を seabat-skills のエージェントとスキルに任せられる（レビュー時のルール検査も seabat-skills のスキルが行う）。
 
-- macOS / Linux
+| ユースケース | 何をするか | コマンドの例 |
+|---|---|---|
+| 機能の開発（新規・改善） | 要件を渡すと、設計・実装・レビュー・テストをエージェントが進める。人は設計と結果を承認する | `/seabat-skills:feature-workflow PDF 一覧を名前順に並べ替える`（小さな修正は `--quick`） |
+
+プロジェクト固有の設定（コマンド・ブランチ・端末など）は [`.claude/seabat-skills/profile.md`](.claude/seabat-skills/profile.md)、
+実装ルールは [`.claude/rules/`](.claude/rules/) にある。
+
+### ブランチ戦略
+
+[Git Flow](https://nvie.com/posts/a-successful-git-branching-model/) に従う。
+開発ブランチは `develop`、feature ブランチは `feature/xxx` として `develop` から作り、`develop` へ PR を出す。
+
+### セットアップ
+
+#### 必要な環境
+
+- JDK 17 以上（ターミナルで `./gradlew` を実行する場合）
+  - ビルドに使う JDK 21 は Gradle が自動で取得する（`gradle/gradle-daemon-jvm.properties`）
+  - Android Studio からのビルドだけなら用意は不要
+- Android Studio または IntelliJ IDEA
+- Xcode（iOS ビルドの場合）
+
+#### seabat-skills プラグインの導入
+
+AI 支援開発に [seabat-skills](https://github.com/seabat/seabat-skills) を使う。
+開発するマシンごとに、seabat-skills の README の「[インストール](https://github.com/seabat/seabat-skills#インストール)」に従って導入する。
+
+#### ビルドと実行
+
+- Android: IDE ツールバーの実行ウィジェットから実行構成を使用するか、ターミナルから直接ビルドする。
+  - macOS / Linux
+    ```shell
+    ./gradlew :androidApp:assembleDebug
+    ```
+  - Windows
+    ```shell
+    .\gradlew.bat :androidApp:assembleDebug
+    ```
+- iOS: IDE ツールバーの実行ウィジェットから実行構成を使用するか、[/iosApp](./iosApp) ディレクトリを Xcode で開いて実行する。
+
+#### テスト
+
+テストは `shared-domain` / `shared-data` / `shared-ui` の `commonTest` と、`shared-data` の `iosTest`（iOS の保存処理）にある。
+
+```shell
+./gradlew allTests
+```
+
+#### コードスタイル (ktlint)
+
+- チェック:
   ```shell
-  ./gradlew :composeApp:assembleDebug
+  ./gradlew ktlintCheck
   ```
-- Windows
+- フォーマット:
   ```shell
-  .\gradlew.bat :composeApp:assembleDebug
+  ./gradlew ktlintFormat
   ```
 
-### iOS アプリのビルドと実行
-
-iOS アプリの開発版をビルド・実行するには、IDE ツールバーの実行ウィジェットから実行構成を使用するか、[/iosApp](./iosApp) ディレクトリを Xcode で開いて実行する。
+無効にしているルールと対象外のファイルは [`.editorconfig`](.editorconfig) にある。
 
 ---
 

@@ -1,6 +1,7 @@
 package dev.seabat.cmp.pdfviewer.screen.viewer
 
 import android.graphics.Bitmap
+import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
 import androidx.compose.foundation.Image
@@ -19,24 +20,28 @@ import androidx.compose.ui.layout.ContentScale
 import java.io.File
 
 @Composable
-actual fun PdfView(filePath: String, modifier: Modifier) {
+actual fun PdfView(
+    filePath: String,
+    onLoadError: (PdfLoadError) -> Unit,
+    modifier: Modifier
+) {
     var pages by remember { mutableStateOf<List<Bitmap>>(emptyList()) }
 
     DisposableEffect(filePath) {
-        val file = File(filePath)
-        val parcelFd = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
-        val renderer = PdfRenderer(parcelFd)
-        val bitmaps = (0 until renderer.pageCount).map { index ->
-            renderer.openPage(index).use { page ->
-                val bitmap = Bitmap.createBitmap(page.width * 2, page.height * 2, Bitmap.Config.ARGB_8888)
-                page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-                bitmap
+        val bitmaps =
+            try {
+                renderPages(File(filePath))
+            } catch (_: SecurityException) {
+                // PdfRenderer は、開くのにパスワードが必要な PDF で SecurityException を投げる
+                onLoadError(PdfLoadError.PASSWORD_REQUIRED)
+                emptyList()
+            } catch (_: Exception) {
+                // 壊れた PDF や空のファイルでは IOException などを投げる
+                onLoadError(PdfLoadError.UNREADABLE)
+                emptyList()
             }
-        }
         pages = bitmaps
         onDispose {
-            renderer.close()
-            parcelFd.close()
             bitmaps.forEach { it.recycle() }
         }
     }
@@ -52,3 +57,19 @@ actual fun PdfView(filePath: String, modifier: Modifier) {
         }
     }
 }
+
+/** 全ページを画像にする。開けない PDF では例外を投げる */
+private fun renderPages(file: File): List<Bitmap> =
+    ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).use { fd ->
+        PdfRenderer(fd).use { renderer ->
+            (0 until renderer.pageCount).map { index ->
+                renderer.openPage(index).use { page ->
+                    val bitmap = Bitmap.createBitmap(page.width * 2, page.height * 2, Bitmap.Config.ARGB_8888)
+                    // 背景色を持たない PDF は画面の灰色が透けるため、先に白で塗る
+                    bitmap.eraseColor(Color.WHITE)
+                    page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                    bitmap
+                }
+            }
+        }
+    }

@@ -8,6 +8,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import dev.seabat.cmp.pdfviewer.screen.information.InformationScreen
+import dev.seabat.cmp.pdfviewer.screen.osslicenses.OssLicensesScaffold
 import dev.seabat.cmp.pdfviewer.screen.top.TopScreen
 import dev.seabat.cmp.pdfviewer.screen.viewer.ViewerScaffold
 
@@ -54,6 +55,18 @@ fun NavigationApp(
             // インフォメーションページ
             composable("information") {
                 InformationScreen(
+                    onNavigateBack = {
+                        navController.popBackStack()
+                    },
+                    onNavigateToOssLicenses = {
+                        navController.navigate("ossLicenses")
+                    }
+                )
+            }
+
+            // オープンソースライセンスページ
+            composable("ossLicenses") {
+                OssLicensesScaffold(
                     onNavigateBack = {
                         navController.popBackStack()
                     }

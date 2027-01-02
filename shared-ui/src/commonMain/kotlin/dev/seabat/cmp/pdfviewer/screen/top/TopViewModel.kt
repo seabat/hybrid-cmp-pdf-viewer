@@ -6,8 +6,8 @@ import androidx.lifecycle.viewModelScope
 import dev.seabat.cmp.pdfviewer.shareddomain.entity.PdfFile
 import dev.seabat.cmp.pdfviewer.shareddomain.usecase.CopyPdfFileUseCaseContract
 import dev.seabat.cmp.pdfviewer.shareddomain.usecase.DeletePdfFileUseCaseContract
-import dev.seabat.cmp.pdfviewer.shareddomain.usecase.RenderPdfThumbnailUseCaseContract
 import dev.seabat.cmp.pdfviewer.shareddomain.usecase.ReadPdfListUseCaseContract
+import dev.seabat.cmp.pdfviewer.shareddomain.usecase.RenderPdfThumbnailUseCaseContract
 import dev.seabat.cmp.pdfviewer.shareddomain.usecase.SavePdfListUseCaseContract
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -37,8 +37,7 @@ class TopViewModel(
     private val deletePdfFileUseCase: DeletePdfFileUseCaseContract,
     private val renderPdfThumbnailUseCase: RenderPdfThumbnailUseCaseContract
 ) : ViewModel() {
-
-    private val _rawPdfList = MutableStateFlow<List<PdfFile>>(emptyList())
+    private val rawPdfList = MutableStateFlow<List<PdfFile>>(emptyList())
 
     private val _sortField = MutableStateFlow(SortField.DATE)
     val sortField: StateFlow<SortField> = _sortField.asStateFlow()
@@ -66,7 +65,7 @@ class TopViewModel(
     init {
         viewModelScope.launch {
             try {
-                _rawPdfList.value = readPdfListUseCase()
+                rawPdfList.value = readPdfListUseCase()
                 applySort()
                 // 画面に見えているものから埋まるよう、ソート済みの表示順で生成する
                 cacheMissingThumbnails(_pdfList.value)
@@ -93,13 +92,15 @@ class TopViewModel(
             try {
                 val uniqueName = toUniqueFileName(name)
                 val filePath = copyPdfFileUseCase(sourceUri = sourceUri, destFileName = uniqueName)
-                val newList = _rawPdfList.value + PdfFile(
-                    fileName = uniqueName,
-                    createdAt = createdAt,
-                    size = size,
-                    filePath = filePath
-                )
-                _rawPdfList.value = newList
+                val newList =
+                    rawPdfList.value +
+                        PdfFile(
+                            fileName = uniqueName,
+                            createdAt = createdAt,
+                            size = size,
+                            filePath = filePath
+                        )
+                rawPdfList.value = newList
                 applySort()
                 savePdfListUseCase(newList)
                 if (openAfterAdd) {
@@ -123,7 +124,7 @@ class TopViewModel(
      * 同じ PDF を繰り返し追加しても一意になるようにする
      */
     private fun toUniqueFileName(name: String): String {
-        val existingNames = _rawPdfList.value.map { it.fileName }.toSet()
+        val existingNames = rawPdfList.value.map { it.fileName }.toSet()
         if (name !in existingNames) return name
 
         val baseName = name.substringBeforeLast('.', name)
@@ -138,8 +139,8 @@ class TopViewModel(
         viewModelScope.launch {
             try {
                 deletePdfFileUseCase(file.filePath)
-                val newList = _rawPdfList.value - file
-                _rawPdfList.value = newList
+                val newList = rawPdfList.value - file
+                rawPdfList.value = newList
                 applySort()
                 _thumbnails.update { cache -> cache - file.fileName }
                 savePdfListUseCase(newList)
@@ -170,23 +171,25 @@ class TopViewModel(
     private suspend fun cacheMissingThumbnails(pdfList: List<PdfFile>) {
         pdfList.forEach { file ->
             if (file.filePath.isEmpty() || _thumbnails.value.containsKey(file.fileName)) return@forEach
-            val bitmap = runCatching {
-                renderPdfThumbnailUseCase(file.filePath, THUMBNAIL_WIDTH_PX)?.let { png ->
-                    // デコードもメインスレッドを塞がないようワーカースレッドで行う
-                    withContext(Dispatchers.Default) { png.decodeToImageBitmap() }
-                }
-            }.getOrNull() ?: return@forEach
+            val bitmap =
+                runCatching {
+                    renderPdfThumbnailUseCase(file.filePath, THUMBNAIL_WIDTH_PX)?.let { png ->
+                        // デコードもメインスレッドを塞がないようワーカースレッドで行う
+                        withContext(Dispatchers.Default) { png.decodeToImageBitmap() }
+                    }
+                }.getOrNull() ?: return@forEach
             // 複数のコルーチンから同時に呼ばれても更新が失われないよう update を使う
             _thumbnails.update { cache -> cache + (file.fileName to bitmap) }
         }
     }
 
     private fun applySort() {
-        val comparator = when (_sortField.value) {
-            SortField.DATE -> compareBy<PdfFile> { it.createdAt }
-            SortField.NAME -> compareBy { it.displayName.ifEmpty { it.fileName } }
-        }
-        val sorted = _rawPdfList.value.sortedWith(comparator)
+        val comparator =
+            when (_sortField.value) {
+                SortField.DATE -> compareBy<PdfFile> { it.createdAt }
+                SortField.NAME -> compareBy { it.displayName.ifEmpty { it.fileName } }
+            }
+        val sorted = rawPdfList.value.sortedWith(comparator)
         _pdfList.value = if (_sortOrder.value == SortOrder.DESC) sorted.asReversed() else sorted
     }
 

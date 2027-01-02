@@ -6,13 +6,19 @@
     <string name="top_size">サイズ: </string>
 
     <!-- Viewer -->
+    <string name="viewer_error_unreadable">PDF を読み込めませんでした</string>
+    <string name="viewer_error_password_required">パスワード付きの PDF は開けません</string>
 
     <!-- Information -->
     <string name="information_header">インフォメーション</string>
-    <string name="information_alert_title">確認</string>
-    <string name="information_alert_message">このアプリは最新です。</string>
+    <string name="information_version">バージョン</string>
+    <string name="information_privacy_policy">プライバシーポリシー</string>
+    <string name="information_oss_licenses">オープンソースライセンス</string>
     <string name="information_screen_lock_title">スクリーンロック未設定</string>
     <string name="information_screen_lock_message">生体認証を使用するには、設定からスクリーンロックを設定してください。</string>
+
+    <!-- OssLicenses -->
+    <string name="oss_licenses_header">オープンソースライセンス</string>
 
     <!-- 生体認証 -->
     <string name="bio_auth_title">生体認証</string>

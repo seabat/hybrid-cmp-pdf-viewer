@@ -14,49 +14,35 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
+import com.github.skydoves.navgraph.annotations.NavDestination
+import com.github.skydoves.navgraph.annotations.NavEdge
+import com.github.skydoves.navgraph.annotations.NavPreview
+import dev.seabat.cmp.pdfviewer.navigation.Screen
+import dev.seabat.cmp.pdfviewer.resource.getString
 import dev.seabat.cmp.pdfviewer.sharedui.generated.resources.Res
 import dev.seabat.cmp.pdfviewer.sharedui.generated.resources.alert_ok
 import dev.seabat.cmp.pdfviewer.sharedui.generated.resources.auth_success_message
 import dev.seabat.cmp.pdfviewer.sharedui.generated.resources.auth_success_title
 import dev.seabat.cmp.pdfviewer.sharedui.generated.resources.bio_auth_subtitle
 import dev.seabat.cmp.pdfviewer.sharedui.generated.resources.bio_auth_title
-import dev.seabat.cmp.pdfviewer.sharedui.generated.resources.information_alert_message
-import dev.seabat.cmp.pdfviewer.sharedui.generated.resources.information_alert_title
 import dev.seabat.cmp.pdfviewer.sharedui.generated.resources.information_screen_lock_message
 import dev.seabat.cmp.pdfviewer.sharedui.generated.resources.information_screen_lock_title
-import dev.seabat.cmp.pdfviewer.resource.getString
-import androidx.compose.ui.tooling.preview.Preview
-import com.github.skydoves.navgraph.annotations.NavDestination
-import com.github.skydoves.navgraph.annotations.NavPreview
-import dev.seabat.cmp.pdfviewer.navigation.Screen
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @NavDestination(route = Screen.Information::class)
+@NavEdge(to = Screen.OssLicenses::class, label = "toOssLicenses")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun InformationScreen(onNavigateBack: () -> Unit) {
+fun InformationScreen(onNavigateBack: () -> Unit, onNavigateToOssLicenses: () -> Unit) {
     val viewModel: InformationViewModel = koinViewModel()
-    var showDialog by remember { mutableStateOf(false) }
     var showScreenLockAlert by remember { mutableStateOf(false) }
     var showAuthSuccessDialog by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val activity = context as FragmentActivity
-    if (showDialog) {
-        AlertDialog(
-            onDismissRequest = { showDialog = false },
-            title = { Text(stringResource(Res.string.information_alert_title)) },
-            confirmButton = {
-                TextButton(onClick = { showDialog = false }) {
-                    Text(stringResource(Res.string.alert_ok))
-                }
-            },
-            text = { Text(stringResource(Res.string.information_alert_message)) }
-        )
-    }
-
     if (showScreenLockAlert) {
         AlertDialog(
             onDismissRequest = { showScreenLockAlert = false },
@@ -85,7 +71,6 @@ fun InformationScreen(onNavigateBack: () -> Unit) {
 
     InformationScaffold(
         onNavigateBack = onNavigateBack,
-        onShowVersionAlert = { showDialog = true },
         onShowBioAuth = {
             showBiometricPrompt(
                 activity = activity,
@@ -93,7 +78,8 @@ fun InformationScreen(onNavigateBack: () -> Unit) {
                 onAuthSuccess = { viewModel.notifyAuthSuccess() }
             )
         },
-        onAuthSuccess = { showAuthSuccessDialog = true }
+        onAuthSuccess = { showAuthSuccessDialog = true },
+        onNavigateToOssLicenses = onNavigateToOssLicenses
     )
 }
 
@@ -101,7 +87,7 @@ fun InformationScreen(onNavigateBack: () -> Unit) {
 @Preview
 @Composable
 fun InformationScreenPreview() {
-    InformationScreen(onNavigateBack = {})
+    InformationScreen(onNavigateBack = {}, onNavigateToOssLicenses = {})
 }
 
 private fun showBiometricPrompt(
@@ -116,22 +102,27 @@ private fun showBiometricPrompt(
         return
     }
 
-    val biometricPrompt = BiometricPrompt(
-        activity,
-        ContextCompat.getMainExecutor(activity),
-        object : BiometricPrompt.AuthenticationCallback() {
-            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                onAuthSuccess()
+    val biometricPrompt =
+        BiometricPrompt(
+            activity,
+            ContextCompat.getMainExecutor(activity),
+            object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                    onAuthSuccess()
+                }
+
+                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {}
+
+                override fun onAuthenticationFailed() {}
             }
-            override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {}
-            override fun onAuthenticationFailed() {}
-        }
-    )
+        )
     // DEVICE_CREDENTIAL を含む場合は setNegativeButtonText 不可
-    val promptInfo = BiometricPrompt.PromptInfo.Builder()
-        .setTitle(getString(Res.string.bio_auth_title))
-        .setSubtitle(getString(Res.string.bio_auth_subtitle))
-        .setAllowedAuthenticators(authenticators)
-        .build()
+    val promptInfo =
+        BiometricPrompt.PromptInfo
+            .Builder()
+            .setTitle(getString(Res.string.bio_auth_title))
+            .setSubtitle(getString(Res.string.bio_auth_subtitle))
+            .setAllowedAuthenticators(authenticators)
+            .build()
     biometricPrompt.authenticate(promptInfo)
 }

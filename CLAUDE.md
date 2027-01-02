@@ -38,7 +38,7 @@ hybrid-cmp-pdf-viewer/
 │       ├── commonMain/kotlin/.../pdfviewer/
 │       │   ├── screen/{top,information,viewer}/
 │       │   ├── navigation/  theme/  di/
-│       │   └── App.kt, Platform.kt
+│       │   └── Platform.kt
 │       ├── androidMain/.../screen/viewer/, resource/
 │       └── iosMain/.../viewcontroller/{top,information,viewer}/, screen/viewer/
 ├── shared-domain/                  # ドメイン層 (namespace: ...shareddomain)
@@ -57,12 +57,33 @@ hybrid-cmp-pdf-viewer/
 
 ## Rules
 
-実装ルールは `.claude/skills/` 配下の Skill として管理している（コンテキスト節約のため、必要な
-ときだけ読み込まれる）。以下の作業を行う場合は、**着手前に必ず対応する Skill を呼び出す**。
+実装ルールは `.claude/rules/` 配下に置いている。各ルールは frontmatter の `paths:` で対象ファイルを限定しており、
+該当ファイルを読み書きしたときだけ読み込まれる（コンテキスト節約のため）。ファイルに触れる前の設計・調査の段階でも
+ルールが必要になるため、以下の作業を行う場合は、**着手前に必ず対応するルールを Read する**。
 
-| 作業内容 | Skill |
+各ルール末尾の「## 判定基準」節は、seabat-skills の `check-project-rule-compliance` がレビューで差分を判定するのに使う。
+
+| 作業内容 | ルール |
 |---|---|
-| 画面の追加・変更（方法A/B/C、ナビゲーション更新、NavGraph アノテーション） | `/screen-addition` |
-| ユースケース / リポジトリ / データソースの追加（Koin 登録を含む） | `/usecase-addition` |
-| ダイアログ・アラートの追加 | `/dialog-addition` |
-| Android Library モジュールでの BuildConfig 利用 | `/android-buildconfig` |
+| 画面の追加・変更（方法A/B/C、ナビゲーション更新、NavGraph アノテーション） | `.claude/rules/screen-addition.md` |
+| ユースケース / リポジトリ / データソースの追加（Koin 登録を含む） | `.claude/rules/usecase-addition.md` |
+| ダイアログ・アラートの追加 | `.claude/rules/dialog-addition.md` |
+| Android Library モジュールでの BuildConfig 利用 | `.claude/rules/android-buildconfig.md` |
+
+## ライセンス一覧の更新
+
+`gradle/libs.versions.toml` や各モジュールの `build.gradle.kts` の依存を追加・更新したら、
+`./gradlew :shared-ui:exportLibraryDefinitions` を実行し、
+`shared-ui/src/commonMain/composeResources/files/aboutlibraries.json` の差分も同じ PR で commit する。
+JSON はビルドで自動生成されないため、再生成を忘れるとライセンス一覧が古くなる。
+
+手書きで補っている定義ファイル `config/aboutlibraries/libraries/`（`androidx_biometric.json`、`co_touchlab_skie_runtime_kotlin.json`、
+`co_touchlab_skie_runtime_swift.json`）は `exportLibraryDefinitions` では更新されない。
+biometric や SKIE の版を上げたら、これらのファイルの版も手で直す。
+
+## リリースの自動化
+
+`.github/workflows/`・`fastlane/`・`Gemfile`・`.xcode-version`、アプリのバージョンの置き場所
+（`androidApp/build.gradle.kts`・`iosApp/Configuration/Config.xcconfig`）、Bundle ID・applicationId を変えるときは、
+着手前に `docs/release-automation.md` を読む。lane がこれらのファイルの書式を読み取っているため、
+書式を変えるとリリースの時に初めて失敗する。
